@@ -4,28 +4,103 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import "qrc:/shared"
+import "Elements.js" as Elements
 
 Item {
     id: page
-    property var project: ({format: "wpe-native", version: 1, title: "My wallpaper", background: "#101820", layers: []})
+    property var project: blank()
     property int selected: -1
     property string savedPath: ""
+    property var undoStack: []
+    property var redoStack: []
+    property string lastEdit: ""
+    property double lastEditAt: 0
+    property bool previewSound: false
     readonly property var layerData: selected >= 0 && selected < project.layers.length ? project.layers[selected] : ({})
+    // Rebuilt only when the selection or its type changes, so typing keeps focus.
+    readonly property string layerType: layerData.type || ""
+
+    function blank() { return {format: "wpe-native", version: 1, title: "My wallpaper", background: "#101820", layers: []} }
+    function clone(o) { return JSON.parse(JSON.stringify(o)) }
+    // Every change goes through here: one undo step per action, with rapid edits of one field merged.
+    function commit(next, tag) {
+        const now = Date.now()
+        if (!tag || tag !== lastEdit || now - lastEditAt > 800) undoStack = undoStack.concat([JSON.stringify(project)]).slice(-100)
+        lastEdit = tag || ""; lastEditAt = now; redoStack = []; savedPath = ""
+        project = next
+    }
+    function restore(from, to) {
+        if (!from.length) return
+        to.push(JSON.stringify(project))
+        project = JSON.parse(from.pop()); savedPath = ""; lastEdit = ""
+        selected = Math.min(selected, project.layers.length - 1)
+        undoStack = undoStack.slice(); redoStack = redoStack.slice()
+    }
+    function undo() { restore(undoStack, redoStack) }
+    function redo() { restore(redoStack, undoStack) }
+    function replaceProject(next) { commit(next); selected = next.layers.length ? 0 : -1 }
+    function setRoot(key, value) { const c = clone(project); c[key] = value; commit(c, key) }
     function update(key, value) {
-        const copy = JSON.parse(JSON.stringify(project))
-        if (selected >= 0) copy.layers[selected][key] = value
-        project = copy
-        savedPath = ""
+        if (selected < 0) return
+        const c = clone(project)
+        c.layers[selected][key] = value
+        commit(c, selected + key)
+    }
+    function setGeometry(index, values) {
+        const c = clone(project)
+        for (const k in values) c.layers[index][k] = values[k]
+        selected = index
+        commit(c)
     }
     function setCapability(name, enabled) {
-        const copy = JSON.parse(JSON.stringify(project))
-        copy.version = 2
-        const caps = copy.capabilities || []
-        copy.capabilities = caps.filter(c => c !== name)
-        if (enabled) copy.capabilities.push(name)
-        if (name === "dbus" && !enabled) delete copy.dbusSources
-        project = copy; savedPath = ""
+        const c = clone(project)
+        c.version = Math.max(c.version, 2)
+        c.capabilities = (c.capabilities || []).filter(v => v !== name)
+        if (enabled) c.capabilities.push(name)
+        if (name === "dbus" && !enabled) delete c.dbusSources
+        commit(c)
     }
+    function addElement(entry, source) {
+        const c = clone(project)
+        if (c.layers.length >= 64) return
+        c.layers.push(Elements.make(entry, source))
+        if (entry.type === "widget") c.version = Math.max(c.version, 2)
+        else if (["image", "video", "text", "clock"].indexOf(entry.type) < 0) c.version = 3
+        commit(c)
+        selected = c.layers.length - 1
+    }
+    function add(type, source) { addElement(Elements.all.find(e => e.type === type), source) }
+    function choose(entry) {
+        if (entry.asset) { assetDialog.entry = entry; assetDialog.fieldKey = ""; assetDialog.nameFilters = entry.asset; assetDialog.open() }
+        else addElement(entry, "")
+    }
+    function duplicate() {
+        if (selected < 0 || project.layers.length >= 64) return
+        const c = clone(project), copy = clone(c.layers[selected])
+        copy.x = Math.min(1, (copy.x || 0) + 0.02); copy.y = Math.min(1, (copy.y || 0) + 0.02)
+        c.layers.splice(selected + 1, 0, copy)
+        commit(c); selected++
+    }
+    function remove() {
+        if (selected < 0) return
+        const c = clone(project)
+        c.layers.splice(selected, 1)
+        commit(c); selected = Math.min(selected, c.layers.length - 1)
+    }
+    function move(delta) {
+        const to = selected + delta
+        if (selected < 0 || to < 0 || to >= project.layers.length) return
+        const c = clone(project)
+        c.layers.splice(to, 0, c.layers.splice(selected, 1)[0])
+        commit(c); selected = to
+    }
+    function nudge(dx, dy) {
+        if (selected < 0 || layerData.locked) return
+        update("x", Math.max(0, Math.min(1, (layerData.x || 0) + dx)))
+        update("y", Math.max(0, Math.min(1, (layerData.y || 0) + dy)))
+    }
+    function save() { savedPath = App.studio.saveProject(project) }
+    function layerName(l) { const e = Elements.find(l); return l.name || (l.type === "text" ? l.text : "") || (e ? e.name : l.type) }
     function editScript() {
         if (selected < 0) return
         scriptDialog.capabilities = (project.capabilities || []).slice()
@@ -34,18 +109,25 @@ Item {
         dbusEditor.text = JSON.stringify(project.dbusSources || [], null, 2)
         scriptDialog.open()
     }
-    function add(type, source) {
-        const copy = JSON.parse(JSON.stringify(project))
-        copy.layers.push({type: type, source: source || "", text: type === "clock" ? "hh:mm" : "Your text", color: "#ffffff", fontSize: 64,
-                             x: 0, y: 0, width: 1, height: type === "text" || type === "clock" ? 0.2 : 1, opacity: 1})
-        if (type === "widget") {
-            copy.version = 2
-            copy.layers[copy.layers.length - 1].height = 0.25
-            copy.layers[copy.layers.length - 1].script = 'function(ctx) { return {text: ctx.media.title || "Nothing playing", background: "#243449", radius: 24}; }'
-            copy.capabilities = Array.from(new Set((copy.capabilities || []).concat(["media"])))
-        }
-        project = copy; selected = copy.layers.length - 1; savedPath = ""
+    function reviewScript() {
+        approve.code = App.studio.readScript(layerData.source)
+        approve.url = layerData.source
+        approve.open()
     }
+
+    // Shortcuts only while the editor is showing and no text box has focus.
+    readonly property bool typing: Window.activeFocusItem !== null && Window.activeFocusItem.hasOwnProperty("cursorPosition")
+    readonly property bool keys: visible && !typing
+    Shortcut { sequences: [StandardKey.Undo]; enabled: page.keys; onActivated: page.undo() }
+    Shortcut { sequences: [StandardKey.Redo]; enabled: page.keys; onActivated: page.redo() }
+    Shortcut { sequence: "Ctrl+D"; enabled: page.keys; onActivated: page.duplicate() }
+    Shortcut { sequences: [StandardKey.Delete]; enabled: page.keys; onActivated: page.remove() }
+    Shortcut { sequences: [StandardKey.Save]; enabled: page.visible; onActivated: page.save() }
+    Shortcut { sequence: "Left"; enabled: page.keys; onActivated: page.nudge(-0.005, 0) }
+    Shortcut { sequence: "Right"; enabled: page.keys; onActivated: page.nudge(0.005, 0) }
+    Shortcut { sequence: "Up"; enabled: page.keys; onActivated: page.nudge(0, -0.005) }
+    Shortcut { sequence: "Down"; enabled: page.keys; onActivated: page.nudge(0, 0.005) }
+
     Dialog {
         id: scriptDialog
         property var capabilities: []
@@ -56,116 +138,145 @@ Item {
         }
         modal: true; anchors.centerIn: Overlay.overlay
         width: Math.min(900, page.width + 100); height: Math.min(700, page.height + 40)
-        title: qsTr("JavaScript widget · function(ctx) → visual properties")
+        title: qsTr("JavaScript widget")
         standardButtons: Dialog.Cancel
         contentItem: ColumnLayout {
-            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("ctx.time / delta, ctx.mouse, ctx.media and ctx.dbus feed your script. Return text, colours, transforms, and rect/text elements. No shell or file access.") }
-            RowLayout {
-                CheckBox { text: qsTr("Now playing"); checked: scriptDialog.capabilities.indexOf("media") >= 0; onClicked: scriptDialog.setCapability("media", checked) }
-                CheckBox { text: qsTr("Pointer"); checked: scriptDialog.capabilities.indexOf("pointer") >= 0; onClicked: scriptDialog.setCapability("pointer", checked) }
+            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("function(ctx) returns what to draw. ctx has time, delta, date, mouse, media, system, audio and dbus. This script is sandboxed: no files, network or commands.") }
+            Flow {
+                Layout.fillWidth: true; spacing: 8
+                Repeater {
+                    model: [["media", qsTr("Now playing")], ["system", qsTr("System stats")], ["audio", qsTr("Audio")], ["pointer", qsTr("Mouse")]]
+                    CheckBox { required property var modelData; text: modelData[1]; checked: scriptDialog.capabilities.indexOf(modelData[0]) >= 0; onClicked: scriptDialog.setCapability(modelData[0], checked) }
+                }
                 CheckBox { id: dbusCheck; text: qsTr("D-Bus properties"); checked: scriptDialog.capabilities.indexOf("dbus") >= 0; onClicked: scriptDialog.setCapability("dbus", checked) }
             }
             ScrollView {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 TextArea { id: scriptEditor; objectName: "scriptEditor"; font.family: "monospace"; wrapMode: TextEdit.NoWrap; selectByMouse: true }
             }
-            Label { visible: dbusCheck.checked; text: qsTr("Read-only sources JSON: [{id, bus, service, path, interface, property}]") }
+            Label { visible: dbusCheck.checked; text: qsTr("Read-only sources as JSON: [{id, bus, service, path, interface, property}]") }
             ScrollView {
                 visible: dbusCheck.checked; Layout.fillWidth: true; Layout.preferredHeight: 110
                 TextArea { id: dbusEditor; font.family: "monospace"; wrapMode: TextEdit.NoWrap; selectByMouse: true }
             }
             Label { id: scriptMessage; Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e76565" }
-            RowLayout {
-                Button {
-                    text: qsTr("Mouse animation example")
-                    onClicked: {
-                        scriptDialog.setCapability("pointer", true)
-                        scriptEditor.text = 'function(ctx) {\n  return {text: "Follow me", x: ctx.mouse.x * 0.7, y: ctx.mouse.y * 0.7, width: 0.3, height: 0.2, rotation: Math.sin(ctx.time * 2) * 10, background: "#315c78", radius: 24};\n}'
-                    }
-                }
-                Item { Layout.fillWidth: true }
-                Button {
-                    text: qsTr("Apply script"); highlighted: true
-                    onClicked: {
-                        try {
-                            const sources = dbusCheck.checked ? JSON.parse(dbusEditor.text) : []
-                            if (!Array.isArray(sources)) throw new Error("D-Bus sources must be an array")
-                            const copy = JSON.parse(JSON.stringify(page.project)); copy.version = 2
-                            copy.layers[page.selected].script = scriptEditor.text
-                            copy.capabilities = scriptDialog.capabilities
-                            if (!dbusCheck.checked) delete copy.dbusSources
-                            if (dbusCheck.checked) copy.dbusSources = sources
-                            page.project = copy; page.savedPath = ""; scriptMessage.text = ""; scriptDialog.close()
-                        } catch (e) { scriptMessage.text = e.toString() }
-                    }
+            Button {
+                Layout.alignment: Qt.AlignRight; text: qsTr("Apply script"); highlighted: true
+                onClicked: {
+                    try {
+                        const sources = dbusCheck.checked ? JSON.parse(dbusEditor.text) : []
+                        if (!Array.isArray(sources)) throw new Error("D-Bus sources must be an array")
+                        const copy = page.clone(page.project); copy.version = Math.max(copy.version, 2)
+                        copy.layers[page.selected].script = scriptEditor.text
+                        copy.capabilities = scriptDialog.capabilities
+                        if (dbusCheck.checked) copy.dbusSources = sources; else delete copy.dbusSources
+                        page.commit(copy); scriptDialog.close()
+                    } catch (e) { scriptMessage.text = e.toString() }
                 }
             }
         }
     }
+    Dialog {
+        id: approve
+        property string code
+        property string url
+        modal: true; anchors.centerIn: Overlay.overlay
+        width: Math.min(760, page.width); height: Math.min(620, page.height)
+        title: qsTr("Allow this script to run?")
+        standardButtons: Dialog.Cancel | Dialog.Ok
+        onAccepted: App.studio.allowScript(url, code)
+        contentItem: ColumnLayout {
+            Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("Unlike JavaScript widgets, this is a real program. It can read your files and use the network as you. Press OK only if you have read it and trust it.") }
+            ScrollView { Layout.fillWidth: true; Layout.fillHeight: true; TextArea { text: approve.code; readOnly: true; font.family: "monospace"; wrapMode: TextEdit.NoWrap } }
+        }
+    }
     FileDialog {
         id: assetDialog
-        property string kind: "image"
-        title: qsTr("Choose a layer asset")
-        nameFilters: kind === "image" ? ["Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.avif)"] : ["Videos (*.mp4 *.webm *.mkv *.mov *.m4v *.avi)"]
-        onAccepted: page.add(kind, selectedFile.toString())
+        property var entry: null
+        property string fieldKey: ""
+        title: qsTr("Choose a file")
+        onAccepted: { if (fieldKey) page.update(fieldKey, selectedFile.toString()); else page.addElement(entry, selectedFile.toString()) }
+    }
+    ColorDialog {
+        id: colorDialog
+        property string fieldKey
+        options: ColorDialog.ShowAlphaChannel
+        onAccepted: { if (fieldKey === "") page.setRoot("background", String(selectedColor)); else page.update(fieldKey, String(selectedColor)) }
     }
     FileDialog {
         id: openDialog
         title: qsTr("Open a native wallpaper")
         nameFilters: ["Native wallpaper (wallpaper.json)"]
-        onAccepted: {
-            const doc = App.studio.loadProject(selectedFile.toString())
-            if (doc.format) { page.project = doc; page.selected = doc.layers.length ? 0 : -1; page.savedPath = "" }
-        }
+        onAccepted: { const doc = App.studio.loadProject(selectedFile.toString()); if (doc.format) page.replaceProject(doc) }
     }
+
     ColumnLayout {
-        anchors.fill: parent; anchors.margins: 16; spacing: 12
+        anchors.fill: parent; anchors.margins: 12; spacing: 10
+
         RowLayout {
-            Layout.fillWidth: true
-            Label { text: qsTr("Wallpaper creator"); font.pixelSize: 22; font.bold: true }
+            Layout.fillWidth: true; spacing: 6
+            TextField { Layout.fillWidth: true; Layout.maximumWidth: 320; text: page.project.title; font.bold: true; onTextEdited: page.setRoot("title", text) }
+            ToolButton { text: "↶"; enabled: page.undoStack.length > 0; onClicked: page.undo(); ToolTip.visible: hovered; ToolTip.text: qsTr("Undo") }
+            ToolButton { text: "↷"; enabled: page.redoStack.length > 0; onClicked: page.redo(); ToolTip.visible: hovered; ToolTip.text: qsTr("Redo") }
+            Button { text: qsTr("Background"); onClicked: { colorDialog.fieldKey = ""; colorDialog.selectedColor = page.project.background; colorDialog.open() } }
             Item { Layout.fillWidth: true }
-            Button { text: qsTr("New"); onClicked: { page.project = {format: "wpe-native", version: 1, title: "My wallpaper", background: "#101820", layers: []}; page.selected = -1; page.savedPath = "" } }
-            Button { text: qsTr("Open…"); enabled: !App.studio.busy; onClicked: openDialog.open() }
-            Button { text: qsTr("Save to library"); enabled: !App.studio.busy; highlighted: true; onClicked: page.savedPath = App.studio.saveProject(page.project) }
-            Button { text: qsTr("Apply"); enabled: page.savedPath !== ""; onClicked: App.applyPath(page.savedPath) }
-        }
-        RowLayout {
-            Label { text: qsTr("Title") }
-            TextField { Layout.fillWidth: true; text: page.project.title; onTextEdited: { const p = Object.assign({}, page.project); p.title = text; page.project = p; page.savedPath = "" } }
-            Label { text: qsTr("Background") }
-            TextField { Layout.preferredWidth: 110; text: page.project.background; onTextEdited: { const p = Object.assign({}, page.project); p.background = text; page.project = p; page.savedPath = "" } }
-        }
-        RowLayout {
-            Layout.fillWidth: true; Layout.fillHeight: true; spacing: 16
-            ColumnLayout {
-                Layout.preferredWidth: 205; Layout.fillHeight: true
-                Label { text: qsTr("Layers · bottom to top"); font.bold: true }
-                RowLayout {
-                    Button { text: "+ Image"; onClicked: { assetDialog.kind = "image"; assetDialog.open() } }
-                    Button { text: "+ Video"; onClicked: { assetDialog.kind = "video"; assetDialog.open() } }
-                }
-                RowLayout {
-                    Button { text: "+ Text"; onClicked: page.add("text") }
-                    Button { text: "+ Clock"; onClicked: page.add("clock") }
-                }
-                Button { text: qsTr("+ Scripted widget"); onClicked: { page.add("widget"); page.editScript() } }
-                Button { text: qsTr("Edit layer script…"); enabled: page.selected >= 0; onClicked: page.editScript() }
-                ListView {
-                    Layout.fillWidth: true; Layout.fillHeight: true; clip: true
-                    model: page.project.layers
-                    delegate: ItemDelegate { required property var modelData; required property int index; width: ListView.view.width; text: (index + 1) + " · " + modelData.type; highlighted: page.selected === index; onClicked: page.selected = index }
-                }
-                RowLayout {
-                    Button {
-                        text: qsTr("Raise"); enabled: page.selected >= 0 && page.selected < page.project.layers.length - 1
-                        onClicked: { const p = JSON.parse(JSON.stringify(page.project)); const i = page.selected; const a = p.layers[i]; p.layers[i] = p.layers[i+1]; p.layers[i+1] = a; page.project = p; page.selected++; page.savedPath = "" }
-                    }
-                    Button {
-                        text: qsTr("Remove"); enabled: page.selected >= 0
-                        onClicked: { const p = JSON.parse(JSON.stringify(page.project)); p.layers.splice(page.selected, 1); page.project = p; page.selected = p.layers.length ? 0 : -1; page.savedPath = "" }
-                    }
+            Button {
+                text: qsTr("Templates"); onClicked: templateMenu.open()
+                Menu { id: templateMenu; y: parent.height
+                    Repeater { model: Elements.templates; MenuItem { required property var modelData; text: modelData.name; onTriggered: page.replaceProject(Elements.template(modelData)) } }
                 }
             }
+            Button { text: qsTr("New"); onClicked: page.replaceProject(page.blank()) }
+            Button { text: qsTr("Open…"); enabled: !App.studio.busy; onClicked: openDialog.open() }
+            Button { text: qsTr("Save"); enabled: !App.studio.busy; onClicked: page.save() }
+            Button { text: qsTr("Apply"); highlighted: true; enabled: page.savedPath !== ""; onClicked: App.applyPath(page.savedPath) }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
+
+            // ---- add and arrange ----
+            ColumnLayout {
+                Layout.preferredWidth: 200; Layout.maximumWidth: 200; Layout.fillHeight: true
+                TextField { id: search; Layout.fillWidth: true; placeholderText: qsTr("Find an element…") }
+                ListView {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredHeight: 3; clip: true
+                    model: Elements.all.filter(e => (e.name + " " + e.group).toLowerCase().indexOf(search.text.toLowerCase()) >= 0)
+                    ScrollBar.vertical: ScrollBar {}
+                    delegate: ItemDelegate {
+                        required property var modelData
+                        required property int index
+                        width: ListView.view.width; padding: 6
+                        text: "+ " + modelData.name
+                        onClicked: page.choose(modelData)
+                        ToolTip.visible: hovered; ToolTip.delay: 600; ToolTip.text: modelData.group
+                    }
+                }
+                Label { text: qsTr("Layers, top first"); font.bold: true }
+                ListView {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredHeight: 2; clip: true
+                    model: page.project.layers.length
+                    ScrollBar.vertical: ScrollBar {}
+                    delegate: ItemDelegate {
+                        required property int index
+                        readonly property int at: page.project.layers.length - 1 - index
+                        readonly property var item: page.project.layers[at] || ({})
+                        width: ListView.view.width; padding: 6
+                        text: page.layerName(item) + (item.hidden ? qsTr(" (hidden)") : "") + (item.locked ? " 🔒" : "")
+                        highlighted: page.selected === at
+                        onClicked: page.selected = at
+                    }
+                }
+                RowLayout {
+                    enabled: page.selected >= 0
+                    ToolButton { text: "▲"; onClicked: page.move(1); ToolTip.visible: hovered; ToolTip.text: qsTr("Bring forward") }
+                    ToolButton { text: "▼"; onClicked: page.move(-1); ToolTip.visible: hovered; ToolTip.text: qsTr("Send back") }
+                    ToolButton { text: "⧉"; onClicked: page.duplicate(); ToolTip.visible: hovered; ToolTip.text: qsTr("Duplicate") }
+                    ToolButton { text: "✕"; onClicked: page.remove(); ToolTip.visible: hovered; ToolTip.text: qsTr("Remove") }
+                }
+            }
+
+            // ---- preview ----
             ColumnLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 Item {
@@ -175,39 +286,98 @@ Item {
                         objectName: "nativePreview"
                         anchors.centerIn: parent
                         width: Math.min(parent.width, parent.height * 16/9); height: width * 9/16
-                        document: page.project; selectedLayer: page.selected
+                        document: page.project; selectedLayer: page.selected; editable: true
+                        visible: page.visible
+                        volume: page.previewSound ? 50 : 0
                         onLayerSelected: index => page.selected = index
-                        onLayerMoved: (index, nx, ny) => { page.selected = index; page.update("x", nx); page.update("y", ny) }
+                        onLayerMoved: (index, nx, ny) => page.setGeometry(index, {x: nx, y: ny})
+                        onLayerResized: (index, nw, nh) => page.setGeometry(index, {width: nw, height: nh})
                     }
+                    Rectangle { anchors.fill: preview; anchors.margins: -1; color: "transparent"; border.color: palette.mid }
+                    Label { anchors.centerIn: preview; visible: page.project.layers.length === 0; color: "#ffffff"; opacity: 0.7; text: qsTr("Add an element or pick a template to start") }
                 }
-                Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e76565"; visible: preview.scriptErrors.length > 0; text: preview.scriptErrors.join("\n") }
-                Label { text: qsTr("Drag a layer to move it. Positions and sizes scale to each display."); wrapMode: Text.Wrap; Layout.fillWidth: true; opacity: 0.65 }
-                GridLayout {
-                    columns: 4; Layout.fillWidth: true; enabled: page.selected >= 0
-                    Label { text: qsTr("Text / clock format") }
-                    TextField { Layout.fillWidth: true; text: page.layerData.text || ""; onTextEdited: page.update("text", text) }
-                    Label { text: qsTr("Text colour") }
-                    TextField { text: page.layerData.color || "#ffffff"; onTextEdited: page.update("color", text) }
-                    Label { text: qsTr("Font size") }
-                    SpinBox { from: 1; to: 512; value: page.layerData.fontSize || 64; onValueModified: page.update("fontSize", value) }
-                    Label { text: qsTr("Opacity %") }
-                    SpinBox { from: 0; to: 100; value: Math.round((page.layerData.opacity === undefined ? 1 : page.layerData.opacity) * 100); onValueModified: page.update("opacity", value / 100) }
+                RowLayout {
+                    Label { Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.65; text: qsTr("Drag to move, corner to resize. Hold Alt to skip snapping.") }
+                    CheckBox { text: qsTr("Preview sound"); checked: page.previewSound; onClicked: page.previewSound = checked }
+                }
+                Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e76565"; visible: text !== ""; text: preview.scriptErrors.concat(App.studio.error ? [App.studio.error] : []).join("\n") }
+                RowLayout {
+                    visible: page.savedPath !== ""
+                    Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("Saved. The folder includes every file you added, including calendars, so check it before sharing.") }
+                    Button { text: qsTr("Open folder"); onClicked: Qt.openUrlExternally("file://" + page.savedPath) }
+                }
+            }
+
+            // ---- properties ----
+            ScrollView {
+                id: inspector
+                Layout.preferredWidth: 250; Layout.maximumWidth: 250; Layout.fillHeight: true
+                contentWidth: availableWidth; clip: true
+                ColumnLayout {
+                    width: inspector.availableWidth - 8; spacing: 6
+                    Label { visible: page.selected < 0; Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.65; text: qsTr("Select a layer to change how it looks.") }
+                    RowLayout {
+                        visible: page.selected >= 0
+                        CheckBox { text: qsTr("Hidden"); checked: page.layerData.hidden === true; onClicked: page.update("hidden", checked) }
+                        CheckBox { text: qsTr("Locked"); checked: page.layerData.locked === true; onClicked: page.update("locked", checked) }
+                    }
+                    TextField { visible: page.selected >= 0; Layout.fillWidth: true; placeholderText: qsTr("Layer name"); text: page.layerData.name || ""; onTextEdited: page.update("name", text) }
+                    Button { visible: page.layerType === "widget"; Layout.fillWidth: true; text: qsTr("Edit JavaScript…"); onClicked: page.editScript() }
+                    Button { visible: page.layerType === "process"; Layout.fillWidth: true; text: qsTr("Review and allow script…"); onClicked: page.reviewScript() }
                     Repeater {
-                        model: ["x", "y", "width", "height"]
-                        RowLayout {
-                            required property string modelData
-                            Label { text: modelData + " %" }
-                            SpinBox { from: modelData === "width" || modelData === "height" ? 1 : 0; to: 100; value: Math.round((page.layerData[modelData] || 0) * 100); onValueModified: page.update(modelData, value / 100) }
+                        model: page.layerType === "" ? [] : Elements.fieldsFor({type: page.layerType})
+                        delegate: ColumnLayout {
+                            id: row
+                            required property var modelData
+                            readonly property var f: modelData
+                            readonly property bool percent: ["x", "y", "width", "height", "opacity"].indexOf(f.k) >= 0
+                            readonly property var value: page.layerData[f.k] !== undefined ? page.layerData[f.k] : f.d
+                            Layout.fillWidth: true; spacing: 2
+                            Label { visible: !!row.f.section; text: row.f.section || ""; font.bold: true; Layout.topMargin: 10 }
+                            Label { visible: !row.f.section && row.f.t !== "bool"; text: row.f.l || ""; opacity: 0.7; font.pixelSize: 12 }
+                            Loader {
+                                Layout.fillWidth: true
+                                active: !row.f.section
+                                visible: active
+                                sourceComponent: ({number: numberField, text: textField, color: colorField, choice: choiceField, bool: boolField, file: fileField})[row.f.t] || null
+                            }
+                            Component { id: textField; TextField { text: String(row.value === undefined ? "" : row.value); onTextEdited: page.update(row.f.k, text) } }
+                            Component {
+                                id: numberField
+                                TextField {
+                                    text: String(Math.round((row.value || 0) * (row.percent ? 100 : 1) * 100) / 100)
+                                    onEditingFinished: {
+                                        const n = Number(text)
+                                        if (!isFinite(n) || n === Number(String(Math.round((row.value || 0) * (row.percent ? 100 : 1) * 100) / 100))) return
+                                        page.update(row.f.k, Math.max(row.f.min, Math.min(row.f.max, n)) / (row.percent ? 100 : 1))
+                                    }
+                                }
+                            }
+                            Component {
+                                id: colorField
+                                RowLayout {
+                                    Button {
+                                        Layout.preferredWidth: 34
+                                        background: Rectangle { radius: 6; color: row.value; border.color: palette.mid }
+                                        onClicked: { colorDialog.fieldKey = row.f.k; colorDialog.selectedColor = row.value; colorDialog.open() }
+                                    }
+                                    TextField { Layout.fillWidth: true; text: row.value; onEditingFinished: if (text !== row.value && /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(text)) page.update(row.f.k, text) }
+                                }
+                            }
+                            Component { id: choiceField; ComboBox { model: row.f.o; currentIndex: Math.max(0, row.f.o.indexOf(row.value)); onActivated: page.update(row.f.k, row.f.o[currentIndex]) } }
+                            Component { id: boolField; CheckBox { text: row.f.l; checked: row.value === true; onClicked: page.update(row.f.k, checked) } }
+                            Component {
+                                id: fileField
+                                RowLayout {
+                                    Button { text: qsTr("Choose…"); onClicked: { assetDialog.fieldKey = row.f.k; assetDialog.nameFilters = row.f.filters; assetDialog.open() } }
+                                    Label { Layout.fillWidth: true; elide: Text.ElideMiddle; text: String(row.value || "").split("/").pop() }
+                                    ToolButton { visible: !!row.value && row.f.k !== "source"; text: "✕"; onClicked: page.update(row.f.k, "") }
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-        Label { visible: App.studio.error !== ""; text: App.studio.error; color: "#e76565"; wrapMode: Text.Wrap; Layout.fillWidth: true }
-        RowLayout {
-            visible: page.savedPath !== ""
-            Label { text: qsTr("Saved. Share this folder through your own hosting or CDN."); Layout.fillWidth: true; wrapMode: Text.Wrap }
-            Button { text: qsTr("Open project folder"); onClicked: Qt.openUrlExternally("file://" + page.savedPath) }
         }
     }
 }

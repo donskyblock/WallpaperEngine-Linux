@@ -22,6 +22,9 @@ public:
     Q_INVOKABLE QString importMedia(const QString &url);
     Q_INVOKABLE QVariantMap loadProject(const QString &url);
     Q_INVOKABLE QString saveProject(const QVariantMap &project);
+    Q_INVOKABLE QString readScript(const QString &url) const;
+    Q_INVOKABLE bool scriptAllowed(const QString &url) const;
+    Q_INVOKABLE bool allowScript(const QString &url, const QString &reviewedCode);
 signals:
     void changed();
     void installed(QString path);

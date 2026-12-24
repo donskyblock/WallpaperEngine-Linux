@@ -51,7 +51,7 @@ private slots:
     void validatesDataOnlyFormat() {
         auto p = document(); QString error; QTemporaryDir d;
         QVERIFY(validateNativeProject(p, d.path(), &error));
-        p["version"] = 3; QVERIFY(!validateNativeProject(p, d.path(), &error));
+        p["version"] = 4; QVERIFY(!validateNativeProject(p, d.path(), &error));
         p = document(); p["layers"] = QJsonArray{QJsonObject{{"type", "qml"}}};
         QVERIFY(!validateNativeProject(p, d.path(), &error));
         p["layers"] = QJsonArray{QJsonObject{{"type", "text"}, {"opacity", 2}}};

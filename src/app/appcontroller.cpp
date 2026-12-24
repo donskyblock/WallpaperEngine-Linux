@@ -11,7 +11,36 @@
 #include <QTimer>
 #include <QUrl>
 
+#include <QGuiApplication>
+#include <QPalette>
+#include <QSettings>
+#include <QStandardPaths>
+
 namespace wpe {
+
+static QString uiSettings() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/wpe-linux/ui.ini"; }
+QString AppController::theme() const { return QSettings(uiSettings(), QSettings::IniFormat).value("theme", "dark").toString(); }
+void AppController::setTheme(const QString &theme)
+{
+    QSettings(uiSettings(), QSettings::IniFormat).setValue("theme", theme);
+    emit themeChanged();
+}
+// Qt Quick does not reliably follow QGuiApplication::setPalette, so Main.qml binds these.
+QVariantMap AppController::themeColors() const
+{
+    const QString mode = theme();
+    if (mode == "system") {
+        const QPalette p = QGuiApplication::palette();
+        return {{"window", p.window().color()}, {"base", p.base().color()}, {"text", p.text().color()}, {"button", p.button().color()},
+                {"accent", p.highlight().color()}, {"muted", p.placeholderText().color()}, {"mid", p.mid().color()}};
+    }
+    // Slate neutrals with one violet accent; the same on every desktop.
+    const bool dark = mode != "light";
+    return {{"window", QColor(dark ? "#181a22" : "#f3f4f8")}, {"base", QColor(dark ? "#21242f" : "#ffffff")},
+            {"text", QColor(dark ? "#e7e8ef" : "#1d1f29")}, {"button", QColor(dark ? "#2a2e3b" : "#e8e9f0")},
+            {"accent", QColor(dark ? "#8b7cf6" : "#5b49d6")}, {"muted", QColor(dark ? "#777c90" : "#8a8e9e")},
+            {"mid", QColor(dark ? "#3a3f50" : "#c3c6d1")}};
+}
 
 AppController::AppController(Settings *settings, WallpaperManager *manager, QObject *parent)
     : QObject(parent), m_settings(settings), m_manager(manager), m_studio(settings, this)

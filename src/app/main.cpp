@@ -15,6 +15,7 @@
 #include <QIcon>
 #include <QMenu>
 #include <QNetworkDiskCache>
+#include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlNetworkAccessManagerFactory>
@@ -46,10 +47,11 @@ public:
 
 // Native look: KDE gets qqc2-desktop-style when it's installed, everyone else gets Fusion driven by the
 // platform palette (Qt reads the portal/theme colours). We never hard-code colours in QML.
-void chooseStyle(const QQmlEngine &engine)
+void chooseStyle(const QQmlEngine &engine, bool followSystem)
 {
     if (!qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) return;
-    const bool kde = qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("KDE", Qt::CaseInsensitive);
+    // A chosen dark or light theme needs Fusion; the KDE style would ignore our palette.
+    const bool kde = followSystem && qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("KDE", Qt::CaseInsensitive);
     if (kde)
         for (const QString &p : engine.importPathList())
             if (QFileInfo::exists(p + "/org/kde/desktop/qmldir")) { QQuickStyle::setStyle("org.kde.desktop"); return; }
@@ -124,11 +126,17 @@ int main(int argc, char **argv)
     // saved state alone, so they come back on next login.
     QObject::connect(&controller, &AppController::quitRequested, &app, &QApplication::quit);
 
+    QObject::connect(controller.updater(), &Updater::restartRequested, &app, [&] {
+        if (haveBus) bus.unregisterService(kService); // let the new instance take over
+        QProcess::startDetached(QApplication::applicationFilePath(), {});
+        app.quit();
+    });
+
     // ---- UI -------------------------------------------------------------------------------
     QQmlApplicationEngine engine;
     CachingNam nam;
     engine.setNetworkAccessManagerFactory(&nam);
-    chooseStyle(engine);
+    chooseStyle(engine, controller.theme() == "system");
     engine.rootContext()->setContextProperty("App", &controller);
     engine.rootContext()->setContextProperty("startPage", p.value(oPage).toInt());
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/WpeLinux/qml/Main.qml")));

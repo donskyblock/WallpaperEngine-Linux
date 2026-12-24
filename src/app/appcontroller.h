@@ -2,6 +2,7 @@
 #pragma once
 #include "models.h"
 #include "studio.h"
+#include "updater.h"
 #include "settings.h"
 #include "steamcmd.h"
 #include "wallpapermanager.h"
@@ -17,6 +18,9 @@ namespace wpe {
 class AppController : public QObject {
     Q_OBJECT
     Q_PROPERTY(wpe::Studio *studio READ studio CONSTANT)
+    Q_PROPERTY(wpe::Updater *updater READ updater CONSTANT)
+    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
+    Q_PROPERTY(QVariantMap themeColors READ themeColors NOTIFY themeChanged)
     Q_PROPERTY(wpe::WorkshopModel *workshop READ workshopModel CONSTANT)
     Q_PROPERTY(wpe::LibraryModel *library READ libraryModel CONSTANT)
     Q_PROPERTY(bool windowVisible READ windowVisible WRITE setWindowVisible NOTIFY windowVisibleChanged)
@@ -40,6 +44,10 @@ public:
     AppController(Settings *settings, WallpaperManager *manager, QObject *parent = nullptr);
 
     Studio *studio() { return &m_studio; }
+    Updater *updater() { return &m_updater; }
+    QString theme() const;
+    void setTheme(const QString &theme); // dark | light | system
+    QVariantMap themeColors() const;
     WorkshopModel *workshopModel() { return &m_workshop; }
     LibraryModel *libraryModel() { return &m_library; }
     bool windowVisible() const { return m_windowVisible; }
@@ -92,6 +100,7 @@ public:
     void applyRandom(const QString &output);
 
 signals:
+    void themeChanged();
     void windowVisibleChanged();
     void onboardingChanged();
     void environmentChanged();
@@ -115,6 +124,7 @@ private:
     Settings *m_settings;
     WallpaperManager *m_manager;
     Studio m_studio;
+    Updater m_updater;
     WorkshopClient m_client;
     SteamCmd m_steam;
     WorkshopModel m_workshop;

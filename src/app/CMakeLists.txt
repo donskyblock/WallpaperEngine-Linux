@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 qt_add_executable(wpe-linux main.cpp appcontroller.cpp models.cpp dbusapi.cpp)
 
+set_source_files_properties(qml/Elements.js PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE)
 qt_add_qml_module(wpe-linux
     URI WpeLinux
     VERSION 1.0
@@ -21,6 +22,7 @@ qt_add_qml_module(wpe-linux
         qml/ToastBar.qml
         qml/StatusRow.qml
         qml/Section.qml
+        qml/Elements.js
 )
 
 # GNOME Shell extension + Plasma wallpaper plugin ship inside the binary and get installed on demand.
@@ -39,5 +41,5 @@ target_link_libraries(wpe-linux PRIVATE wpecore Qt6::Widgets Qt6::Quick Qt6::Qui
 target_compile_options(wpe-linux PRIVATE -Wall -Wextra)
 install(TARGETS wpe-linux DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-qt_add_resources(wpe-linux native_canvas PREFIX "/shared" BASE ${CMAKE_SOURCE_DIR}/src/shared FILES ${CMAKE_SOURCE_DIR}/src/shared/NativeCanvas.qml)
+qt_add_resources(wpe-linux native_canvas PREFIX "/shared" BASE ${CMAKE_SOURCE_DIR}/src/shared FILES ${WPE_SHARED_QML})
 target_link_libraries(wpe-linux PRIVATE Qt6::Multimedia)

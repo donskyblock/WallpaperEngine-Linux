@@ -5,7 +5,8 @@ A native Linux app for animated desktop wallpapers. Use your own images and vide
 [Installation](#installation) · [Quick start](#quick-start) · [Desktop compatibility](#desktop-compatibility) · [Catalogue](#catalogue) · [Contributing](#contributing)
 
 - **My Library** imports local media and applies wallpapers to the selected display where your desktop supports it.
-- **Creator** combines image, video, text and clock layers with a live preview. Native projects can also use [scripted widgets](docs/scripted-widgets.md).
+- **Creator** builds layered wallpapers from [media, clocks, calendars, now playing, audio visualisers, system meters, effects and code](docs/elements.md), with templates, drag and resize, and undo. JavaScript [scripted widgets](docs/scripted-widgets.md) are sandboxed.
+- **Updates** from GitHub releases, installed only when you ask.
 - **Community** installs wallpapers from independent HTTPS catalogues. Local media, Creator and Community all work without Steam.
 - **Workshop** browses and downloads compatible Steam Workshop items. **`wpectl`** lets you switch wallpapers from a terminal, script or keyboard shortcut.
 
@@ -50,6 +51,10 @@ wpectl stop
 ```
 
 Use a connector name from `wpectl list` in place of `DP-1`. Run `wpectl env` to see which desktop and placement strategy the app detected.
+
+## Releasing an update
+
+The in-app updater reads the latest GitHub release. Bump `VERSION` in `CMakeLists.txt`, run `./release-maker.sh`, and attach all three files from `release/` to a new release. The version is read from the archive name, so the tag can be anything. Build on the oldest system you want to support: the updater refuses a build whose libraries do not load.
 
 ## Desktop compatibility
 

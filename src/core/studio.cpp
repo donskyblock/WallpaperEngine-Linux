@@ -2,6 +2,7 @@
 #include "studio.h"
 #include "library.h"
 #include "nativeproject.h"
+#include "providers.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -138,6 +139,21 @@ void Studio::install(int index) {
     };
     (*next)(0);
 }
+QString Studio::readScript(const QString &url) const {
+    QFile f(localPath(url));
+    return f.open(QIODevice::ReadOnly) && f.size() <= 262144 ? QString::fromUtf8(f.readAll()) : QString();
+}
+bool Studio::scriptAllowed(const QString &url) const {
+    QFile f(localPath(url));
+    return f.open(QIODevice::ReadOnly) && trust::isTrusted(trust::hashOf(f.read(262144)));
+}
+bool Studio::allowScript(const QString &url, const QString &reviewedCode) {
+    QFile f(localPath(url));
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const auto code = f.read(262144);
+    if (QString::fromUtf8(code) != reviewedCode) return false; // changed since it was shown
+    return trust::allow(trust::hashOf(code));
+}
 QString Studio::importMedia(const QString &url) {
     if (m_busy) return {};
     const auto path = localPath(url);
@@ -160,7 +176,8 @@ QVariantMap Studio::loadProject(const QString &url) {
     auto layers = p.value("layers").toArray();
     for (int i = 0; i < layers.size(); ++i) {
         auto l = layers[i].toObject();
-        if (l.value("type") == "image" || l.value("type") == "video") l["source"] = QUrl::fromLocalFile(QFileInfo(path).dir().filePath(l.value("source").toString())).toString();
+        for (const auto &key : {"source", "fontFile"})
+            if (!l.value(key).toString().isEmpty()) l[key] = QUrl::fromLocalFile(QFileInfo(path).dir().filePath(l.value(key).toString())).toString();
         layers[i] = l;
     }
     p["layers"] = layers;
@@ -174,19 +191,31 @@ QString Studio::saveProject(const QVariantMap &project) {
     auto layers = p.value("layers").toArray();
     for (int i = 0; i < layers.size(); ++i) {
         auto l = layers[i].toObject();
-        if (l.value("type") == "image" || l.value("type") == "video") {
-            const auto source = localPath(l.value("source").toString());
-            const auto c = classify(source);
-            if ((l.value("type") == "image" && c.kind != Kind::Image) || (l.value("type") == "video" && c.kind != Kind::Video)) { fail("Layer asset type does not match file."); return {}; }
-            const auto name = QString("asset-%1.%2").arg(i).arg(QFileInfo(source).suffix().toLower());
+        const auto type = l.value("type").toString();
+        if (type == "image" || type == "video") {
+            const auto c = classify(localPath(l.value("source").toString()));
+            if ((type == "image" && c.kind != Kind::Image) || (type == "video" && c.kind != Kind::Video)) { fail("Layer asset type does not match file."); return {}; }
+        }
+        for (const auto &key : {"source", "fontFile"}) {
+            const auto source = localPath(l.value(key).toString());
+            if (source.isEmpty()) continue;
+            const auto name = QString("%1-%2.%3").arg(QString(key) == "source" ? "asset" : "font").arg(i).arg(QFileInfo(source).suffix().toLower());
             if (!QFile::copy(source, stage.filePath(name))) { fail("Cannot copy layer asset."); return {}; }
-            l["source"] = name;
+            l[key] = name;
         }
         layers[i] = l;
     }
-    bool scripted = p.value("version").toInt() == 2 || p.contains("capabilities") || p.contains("dbusSources");
-    for (const auto &layer : layers) if (layer.toObject().contains("script") || layer.toObject().value("type") == "widget") scripted = true;
-    p["format"] = "wpe-native"; p["version"] = scripted ? 2 : 1; p["layers"] = layers;
+    // Write the oldest format version that can express the document.
+    int version = p.contains("capabilities") || p.contains("dbusSources") || p.value("version").toInt() >= 2 ? 2 : 1;
+    const auto caps = p.value("capabilities").toArray();
+    if (caps.contains("audio") || caps.contains("system")) version = 3;
+    static const QStringList basic{"image", "video", "text", "clock", "widget"};
+    for (const auto &v : std::as_const(layers)) {
+        const auto layer = v.toObject();
+        if (layer.contains("script") || layer.value("type") == "widget") version = std::max(version, 2);
+        if (!basic.contains(layer.value("type").toString())) version = 3;
+    }
+    p["format"] = "wpe-native"; p["version"] = version; p["layers"] = layers;
     QString error;
     if (!validateNativeProject(p, stage.path(), &error)) { fail(error); return {}; }
     if (!writeJson(stage.filePath("wallpaper.json"), p)) { fail("Cannot save wallpaper document."); return {}; }

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(wpe-linux VERSION 0.2.0 DESCRIPTION "Wallpaper Engine for Linux (native Qt frontend)" LANGUAGES CXX)
+project(wpe-linux VERSION 0.3.0 DESCRIPTION "Wallpaper Engine for Linux (native Qt frontend)" LANGUAGES CXX)
 
 include(GNUInstallDirs)
 option(WPE_REQUIRE_LAYER_SHELL "Fail configuration if Qt 6 layer-shell support is unavailable" ON)
@@ -32,6 +32,8 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(XCB QUIET IMPORTED_TARGET xcb)
 
 message(STATUS "layer-shell-qt: ${LayerShellQt_FOUND}   xcb: ${XCB_FOUND}")
+
+set(WPE_SHARED_QML ${CMAKE_SOURCE_DIR}/src/shared/NativeCanvas.qml ${CMAKE_SOURCE_DIR}/src/shared/LayerContent.qml)
 
 add_subdirectory(src/core)
 add_subdirectory(src/host)

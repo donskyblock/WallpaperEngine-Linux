@@ -12,6 +12,9 @@
 #include <QJSEngine>
 #include <QJSValue>
 #include <QColor>
+#include <QDateTime>
+#include <QFile>
+#include <QJsonDocument>
 #include <QtQml/qqml.h>
 #include <algorithm>
 #include <cmath>
@@ -118,6 +121,8 @@ void WidgetDataSources::configure(const QVariantMap &doc) {
     ++m_generation; m_mediaPending = false; m_pending.clear(); m_media.clear(); m_values.clear();
     const auto caps = doc.value("capabilities").toStringList();
     m_mediaEnabled = caps.contains("media");
+    for (const auto &layer : doc.value("layers").toList())
+        if (layer.toMap().value("type") == "nowplaying") m_mediaEnabled = true;
     const auto candidates = caps.contains("dbus") ? doc.value("dbusSources").toList().mid(0, 16) : QVariantList();
     m_sources.clear();
     // The creator can preview documents before saving, so validate declarations
@@ -174,7 +179,7 @@ void WidgetDataSources::refresh() {
                     const auto props = unpack(response.value()).toMap();
                     const auto metadata = props.value("Metadata").toMap();
                     (*players)[name] = {{"service", name}, {"title", metadata.value("xesam:title")}, {"artist", metadata.value("xesam:artist").toStringList().join(", ")},
-                        {"album", metadata.value("xesam:album")}, {"status", props.value("PlaybackStatus")}, {"playing", props.value("PlaybackStatus").toString() == "Playing"},
+                        {"album", metadata.value("xesam:album")}, {"artUrl", metadata.value("mpris:artUrl")}, {"status", props.value("PlaybackStatus")}, {"playing", props.value("PlaybackStatus").toString() == "Playing"},
                         {"position", props.value("Position").toDouble() / 1000000.0}, {"duration", metadata.value("mpris:length").toDouble() / 1000000.0}};
                 }
                 if (--*remaining != 0) return;
@@ -196,14 +201,75 @@ struct WidgetRuntime::Private {
 WidgetRuntime::WidgetRuntime(QObject *parent) : QObject(parent), d(std::make_unique<Private>()), m_data(this) {
     m_elapsed.start(); m_timer.setInterval(33); m_dataTimer.setInterval(1000);
     connect(&m_timer, &QTimer::timeout, this, &WidgetRuntime::tick);
-    connect(&m_dataTimer, &QTimer::timeout, &m_data, &WidgetDataSources::refresh);
+    connect(&m_dataTimer, &QTimer::timeout, this, &WidgetRuntime::refreshProviders);
+    connect(&m_data, &WidgetDataSources::changed, this, &WidgetRuntime::dataChanged);
+    connect(&m_audio, &AudioSpectrum::changed, this, &WidgetRuntime::audioChanged);
+    connect(&m_processes, &ScriptProcesses::changed, this, &WidgetRuntime::processesChanged);
+    connect(this, &WidgetRuntime::baseUrlChanged, this, &WidgetRuntime::configureProviders);
+}
+QString WidgetRuntime::localSource(const QVariantMap &layer) const {
+    const auto source = layer.value("source").toString();
+    if (source.isEmpty()) return {};
+    const QUrl direct(source);
+    if (direct.isLocalFile()) return direct.toLocalFile();
+    return safeAssetPath(source) && m_base.isLocalFile() ? m_base.toLocalFile() + source : QString();
+}
+void WidgetRuntime::configureProviders() {
+    const auto layers = m_document.value("layers").toList().mid(0, 64);
+    const auto caps = m_document.value("capabilities").toStringList();
+    QStringList scripts;
+    m_needAudio = caps.contains("audio"); m_needSystem = caps.contains("system");
+    bool calendars = false;
+    m_calendars.clear();
+    for (const auto &v : layers) {
+        const auto layer = v.toMap();
+        const auto type = layer.value("type").toString();
+        QVariantList events;
+        if (type == "visualizer" || layer.value("audioReact").toDouble() > 0) m_needAudio = true;
+        if (type == "meter") m_needSystem = true;
+        if (type == "process") scripts << localSource(layer);
+        if (type == "calendar" || type == "agenda") {
+            calendars = true;
+            QFile f(localSource(layer));
+            if (!f.fileName().isEmpty() && f.open(QIODevice::ReadOnly)) events = readCalendar(f.read(2 * 1024 * 1024), QDateTime::currentDateTime());
+        }
+        m_calendars << QVariant(events);
+    }
+    scripts.removeAll(QString());
+    m_processes.setSources(scripts);
+    m_calendarDay = calendars ? QDate::currentDate().toJulianDay() : 0;
+    m_needProviders = m_needSystem || calendars || !scripts.isEmpty();
+    m_audio.setEnabled(m_active && m_needAudio);
+    const bool scripted = std::any_of(d->scripts.begin(), d->scripts.end(), [](const auto &s) { return s.engine && !s.disabled; });
+    if (m_active && (scripted || m_needProviders || m_needAudio)) { m_dataTimer.start(); refreshProviders(); }
+    else m_dataTimer.stop();
+    emit systemChanged(); emit processesChanged();
+}
+void WidgetRuntime::refreshProviders() {
+    if (!m_active) return;
+    if (m_calendarDay && m_calendarDay != QDate::currentDate().toJulianDay()) { configureProviders(); return; }
+    m_data.refresh();
+    if (m_needSystem) { m_system = m_stats.sample(); emit systemChanged(); }
+    if (m_needAudio) m_audio.setEnabled(true); // recovers after the sound server restarts
+    const QJsonObject context{{"media", QJsonObject::fromVariantMap(m_data.media())}, {"system", QJsonObject::fromVariantMap(m_system)},
+                              {"audio", QJsonObject::fromVariantMap(m_audio.data())}};
+    m_processes.poll(QJsonDocument(context).toJson(QJsonDocument::Compact));
+}
+QVariantList WidgetRuntime::processes() const {
+    QVariantList out;
+    for (const auto &v : m_document.value("layers").toList().mid(0, 64)) {
+        const auto layer = v.toMap();
+        const auto file = layer.value("type") == "process" ? localSource(layer) : QString();
+        out << QVariantMap{{"output", m_processes.output(file)}, {"status", m_processes.status(file)}};
+    }
+    return out;
 }
 WidgetRuntime::~WidgetRuntime() = default;
 void WidgetRuntime::setDocument(const QVariantMap &doc) {
     if (m_document == doc) return;
     m_document = doc; m_errors.clear(); m_frames.clear(); d->scripts.clear();
     m_elapsed.restart(); m_lastFrame = 0;
-    const bool enabled = doc.value("version").toInt() == 2;
+    const bool enabled = doc.value("version").toInt() >= 2;
     m_pointerEnabled = enabled && doc.value("capabilities").toStringList().contains("pointer");
     m_pointer = {{"x", 0.5}, {"y", 0.5}, {"inside", false}, {"pressed", false}, {"available", false}};
     const auto layers = doc.value("layers").toList().mid(0, 64);
@@ -230,15 +296,19 @@ void WidgetRuntime::setDocument(const QVariantMap &doc) {
         d->scripts.push_back(std::move(script)); m_frames << QVariantMap();
     }
     m_data.configure(enabled ? doc : QVariantMap());
-    if (m_active && scripted) { m_timer.start(); m_dataTimer.start(); m_data.refresh(); } else { m_timer.stop(); m_dataTimer.stop(); }
+    if (m_active && scripted) m_timer.start(); else m_timer.stop();
+    configureProviders();
     emit documentChanged(); emit errorsChanged(); tick();
 }
 void WidgetRuntime::setActive(bool active) {
     if (m_active == active) return;
     m_active = active;
     const bool scripts = std::any_of(d->scripts.begin(), d->scripts.end(), [](const auto &s) { return s.engine && !s.disabled; });
-    if (active && scripts) { m_lastFrame = m_elapsed.elapsed(); m_timer.start(); m_dataTimer.start(); m_data.refresh(); }
-    else { m_timer.stop(); m_dataTimer.stop(); }
+    if (active && scripts) { m_lastFrame = m_elapsed.elapsed(); m_timer.start(); } else m_timer.stop();
+    if (active && (scripts || m_needProviders || m_needAudio)) { m_dataTimer.start(); refreshProviders(); }
+    else m_dataTimer.stop();
+    if (!active) { m_processes.stop(); m_audio.setEnabled(false); }
+    else m_audio.setEnabled(m_needAudio);
     emit activeChanged();
 }
 void WidgetRuntime::setPointer(qreal x, qreal y, bool inside, bool pressed) {
@@ -249,7 +319,8 @@ void WidgetRuntime::tick() {
     if (!m_active) return;
     const auto now = m_elapsed.elapsed();
     QVariantMap context{{"time", now / 1000.0}, {"delta", std::clamp((now - m_lastFrame) / 1000.0, 0.0, 0.25)},
-        {"width", m_width}, {"height", m_height}, {"mouse", m_pointer}, {"media", m_data.media()}, {"dbus", m_data.values()}};
+        {"width", m_width}, {"height", m_height}, {"mouse", m_pointer}, {"media", m_data.media()}, {"dbus", m_data.values()},
+        {"system", m_system}, {"audio", m_audio.data()}, {"date", QDateTime::currentDateTime().toString(Qt::ISODate)}};
     m_lastFrame = now;
     for (int i = 0; i < int(d->scripts.size()); ++i) {
         auto &script = d->scripts[i];

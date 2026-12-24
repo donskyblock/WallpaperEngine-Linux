@@ -40,6 +40,41 @@ ScrollView {
         Label { text: qsTr("Settings"); font.pixelSize: 24; font.bold: true; color: palette.text }
 
         Section {
+            title: qsTr("Appearance")
+            RowLayout {
+                Label { text: qsTr("Theme"); color: palette.text; Layout.preferredWidth: 120 }
+                ComboBox {
+                    readonly property var values: ["dark", "light", "system"]
+                    model: [qsTr("Dark"), qsTr("Light"), qsTr("Follow desktop (restart to fully apply)")]
+                    Layout.preferredWidth: 320
+                    currentIndex: values.indexOf(App.theme)
+                    onActivated: App.theme = values[currentIndex]
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("Updates")
+            subtitle: qsTr("Checks GitHub releases. Nothing installs until you say so.")
+            Label {
+                Layout.fillWidth: true; wrapMode: Text.Wrap; color: palette.text
+                text: ({idle: qsTr("Version %1").arg(Qt.application.version), checking: qsTr("Checking…"), current: qsTr("You are up to date (%1).").arg(Qt.application.version),
+                        available: qsTr("Version %1 is available.").arg(App.updater.latest), downloading: qsTr("Downloading… %1%").arg(Math.round(App.updater.progress * 100)),
+                        ready: qsTr("Downloaded and checksum verified."), installing: qsTr("Installing…")})[App.updater.state] || App.updater.message
+            }
+            Label { Layout.fillWidth: true; visible: App.updater.state === "available" && !App.updater.canInstall; wrapMode: Text.Wrap; color: palette.text; text: qsTr("This copy is a source build or distro package, so update it the way you installed it.") }
+            Label { Layout.fillWidth: true; visible: App.updater.state === "available"; wrapMode: Text.Wrap; textFormat: Text.PlainText; opacity: 0.7; color: palette.text; text: App.updater.notes; maximumLineCount: 8; elide: Text.ElideRight }
+            RowLayout {
+                Button { text: qsTr("Check now"); onClicked: App.updater.check() }
+                Button { text: qsTr("Download"); visible: App.updater.state === "available" && App.updater.canInstall; highlighted: true; onClicked: App.updater.download() }
+                Button { text: qsTr("Install"); visible: App.updater.state === "ready"; highlighted: true; onClicked: App.updater.install() }
+                Button { text: qsTr("Restart"); visible: App.updater.state === "installed"; highlighted: true; onClicked: App.updater.restart() }
+                Button { text: qsTr("Release page"); visible: App.updater.pageUrl !== ""; onClicked: App.openExternal(App.updater.pageUrl) }
+            }
+            CheckBox { text: qsTr("Check automatically"); checked: App.updater.automatic; onClicked: App.updater.automatic = checked }
+        }
+
+        Section {
             title: qsTr("Your desktop")
             subtitle: qsTr("How wallpapers get placed on this session. Detected automatically.")
             Label { text: App.environmentSummary; font.bold: true; color: palette.text; wrapMode: Text.Wrap; Layout.fillWidth: true }

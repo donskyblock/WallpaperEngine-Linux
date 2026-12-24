@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 qt_add_executable(wpe-wallpaper-host main.cpp)
 qt_add_resources(wpe-wallpaper-host host_qml PREFIX "/" FILES Host.qml)
-qt_add_resources(wpe-wallpaper-host native_canvas PREFIX "/shared" BASE ${CMAKE_SOURCE_DIR}/src/shared FILES ${CMAKE_SOURCE_DIR}/src/shared/NativeCanvas.qml)
+qt_add_resources(wpe-wallpaper-host native_canvas PREFIX "/shared" BASE ${CMAKE_SOURCE_DIR}/src/shared FILES ${WPE_SHARED_QML})
 target_link_libraries(wpe-wallpaper-host PRIVATE wpecore Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Multimedia)
 if(TARGET LayerShellQt::Interface)
     target_link_libraries(wpe-wallpaper-host PRIVATE LayerShellQt::Interface)

@@ -7,11 +7,19 @@ ApplicationWindow {
     id: win
     width: 1280
     height: 800
-    minimumWidth: 900
+    minimumWidth: 1040
     minimumHeight: 560
     visible: App.windowVisible
     title: qsTr("Wallpaper Engine")
     property int currentPage: startPage
+    readonly property var colors: App.themeColors
+    color: colors.window
+    palette {
+        window: win.colors.window; windowText: win.colors.text; base: win.colors.base; alternateBase: win.colors.button
+        text: win.colors.text; button: win.colors.button; buttonText: win.colors.text; highlight: win.colors.accent
+        highlightedText: "#ffffff"; placeholderText: win.colors.muted; mid: win.colors.mid; dark: win.colors.mid
+        light: win.colors.button; midlight: win.colors.button; toolTipBase: win.colors.base; toolTipText: win.colors.text; link: win.colors.accent
+    }
 
     // Closing hides to the tray; wallpapers keep running. "Quit" lives in the tray menu.
     onClosing: (close) => { close.accepted = false; App.windowVisible = false }
@@ -31,10 +39,10 @@ ApplicationWindow {
         // ---- sidebar ----
         Pane {
             Layout.fillHeight: true
-            Layout.preferredWidth: 212
+            Layout.preferredWidth: 196
             padding: 0
             background: Rectangle {
-                color: Qt.tint(palette.window, Qt.rgba(0, 0, 0, 0.045))
+                color: palette.base
                 Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(palette.text, 0.12) }
             }
             ColumnLayout {
@@ -58,10 +66,24 @@ ApplicationWindow {
                         text: modelData.t
                         icon.name: modelData.i
                         highlighted: win.currentPage === modelData.p
+                        background: Rectangle { radius: 8; color: parent.highlighted ? Qt.alpha(palette.highlight, 0.22) : parent.hovered ? Qt.alpha(palette.text, 0.07) : "transparent" }
                         onClicked: win.currentPage = modelData.p
                     }
                 }
                 Item { Layout.fillHeight: true }
+                Button {
+                    Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 8
+                    visible: ["available", "ready", "installed"].indexOf(App.updater.state) >= 0
+                    highlighted: true
+                    text: App.updater.state === "installed" ? qsTr("Restart to update") : qsTr("Update %1 available").arg(App.updater.latest)
+                    onClicked: App.updater.state === "installed" ? App.updater.restart() : win.currentPage = 2
+                }
+                Switch {
+                    Layout.leftMargin: 14
+                    text: qsTr("Dark mode")
+                    checked: App.theme === "dark" || (App.theme === "system" && palette.window.hslLightness < 0.5)
+                    onClicked: App.theme = checked ? "dark" : "light"
+                }
                 ItemDelegate {
                     Layout.fillWidth: true; Layout.leftMargin: 8; Layout.rightMargin: 8
                     text: qsTr("Settings")

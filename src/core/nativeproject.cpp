@@ -19,7 +19,7 @@ bool validateNativeProject(const QJsonObject &p, const QString &dir, QString *er
     auto fail = [&](const QString &s) { if (error) *error = s; return false; };
     if (QJsonDocument(p).toJson(QJsonDocument::Compact).size() > 1024 * 1024) return fail("Wallpaper document exceeds 1 MiB.");
     const int version = p.value("version").toInt();
-    if (p.value("format").toString() != "wpe-native" || (version != 1 && version != 2))
+    if (p.value("format").toString() != "wpe-native" || (version < 1 || version > 3))
         return fail("Unsupported native wallpaper format or version.");
     if (version == 1 && (p.contains("capabilities") || p.contains("dbusSources"))) return fail("Widget capabilities require format version 2.");
     QSet<QString> capabilities;
@@ -27,7 +27,7 @@ bool validateNativeProject(const QJsonObject &p, const QString &dir, QString *er
         if (!p.value("capabilities").isArray()) return fail("Capabilities must be an array.");
         for (const auto &value : p.value("capabilities").toArray()) {
             const auto cap = value.toString();
-            if ((cap != "media" && cap != "pointer" && cap != "dbus") || capabilities.contains(cap)) return fail("Invalid or duplicate widget capability.");
+            if ((cap != "media" && cap != "pointer" && cap != "dbus" && cap != "audio" && cap != "system") || capabilities.contains(cap)) return fail("Invalid or duplicate widget capability.");
             capabilities.insert(cap);
         }
     }
@@ -56,10 +56,13 @@ bool validateNativeProject(const QJsonObject &p, const QString &dir, QString *er
         if (!v.isObject()) return fail("Invalid layer.");
         const auto l = v.toObject();
         const auto type = l.value("type").toString();
-        if (type != "image" && type != "video" && type != "text" && type != "clock" && type != "widget") return fail("Unsupported layer type.");
-        if (type == "widget" && version != 2) return fail("Custom widgets require format version 2.");
+        static const QStringList basic{"image", "video", "text", "clock", "widget"};
+        static const QStringList extended{"shape", "analogclock", "countdown", "calendar", "agenda", "nowplaying", "visualizer", "meter", "particles", "sound", "process"};
+        if (!basic.contains(type) && !extended.contains(type)) return fail("Unsupported layer type.");
+        if (extended.contains(type) && version < 3) return fail("This element requires format version 3.");
+        if (type == "widget" && version < 2) return fail("Custom widgets require format version 2.");
         if (l.contains("script")) {
-            if (version != 2 || !l.value("script").isString() || l.value("script").toString().toUtf8().size() > 65536)
+            if (version < 2 || !l.value("script").isString() || l.value("script").toString().toUtf8().size() > 65536)
                 return fail("Scripts require format version 2 and at most 64 KiB of JavaScript.");
         }
         for (const auto &key : {"x", "y", "width", "height", "opacity"}) {
@@ -70,15 +73,23 @@ bool validateNativeProject(const QJsonObject &p, const QString &dir, QString *er
         }
         if (l.contains("fontSize") && (l.value("fontSize").toDouble() < 1 || l.value("fontSize").toDouble() > 512)) return fail("Invalid font size.");
         if (l.contains("color") && !QColor(l.value("color").toString()).isValid()) return fail("Invalid text colour.");
-        if (type == "image" || type == "video") {
-            const auto asset = l.value("source").toString();
-            if (!safeAssetPath(asset)) return fail("Assets must use relative paths inside the project.");
+        // Every file a layer can reference goes through the same containment checks.
+        auto asset = [&](const QString &path, const QStringList &extensions) {
+            if (!safeAssetPath(path)) return fail("Assets must use relative paths inside the project.");
+            if (!extensions.isEmpty() && !extensions.contains(QFileInfo(path).suffix().toLower())) return fail("Unsupported asset type: " + path);
             if (files) {
-                const QFileInfo fi(QDir(dir).filePath(asset));
+                const QFileInfo fi(QDir(dir).filePath(path));
                 const auto root = QFileInfo(dir).canonicalFilePath() + '/';
-                if (!fi.isFile() || !fi.canonicalFilePath().startsWith(root)) return fail("Missing asset or asset outside project: " + asset);
+                if (!fi.isFile() || !fi.canonicalFilePath().startsWith(root)) return fail("Missing asset or asset outside project: " + path);
             }
-        }
+            return true;
+        };
+        const auto source = l.value("source").toString();
+        if ((type == "image" || type == "video") && !asset(source, {})) return false;
+        if (type == "sound" && !asset(source, {"mp3", "ogg", "opus", "flac", "wav", "m4a"})) return false;
+        if (type == "process" && !asset(source, {"py", "lua", "js", "mjs", "sh"})) return false;
+        if ((type == "calendar" || type == "agenda") && !source.isEmpty() && !asset(source, {"ics"})) return false;
+        if (l.contains("fontFile") && !l.value("fontFile").toString().isEmpty() && !asset(l.value("fontFile").toString(), {"ttf", "otf"})) return false;
     }
     return true;
 }
