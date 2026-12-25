@@ -29,3 +29,9 @@ for line in sys.stdin:
 `system` is filled in only when the wallpaper also has a system meter, and `audio` only with a visualiser.
 
 `text`, `color` and `background` are used. Plain text output works too.
+
+## Space sky
+
+A C++ port of a Minecraft mod's sky (galaxy, nebulae, star system, aurora), with its settings. The first run at each detail level bakes the background and caches it in `~/.cache/wpe-linux` (16 to 64 MB per size); the element is plain dark until then. It needs GPU rendering. Lower **Render resolution** or **Frames per second** if it uses too much GPU.
+
+The maths is ported from the mod. The two shaders in `src/shared/shaders` are new, because the mod's own were not available.

@@ -47,9 +47,10 @@ Item {
         anchors.fill: parent
         sourceComponent: ({image: image, video: video, text: text, clock: text, widget: widget, shape: shape, analogclock: analog,
                            countdown: countdown, calendar: calendar, agenda: agenda, nowplaying: playing, visualizer: visualizer,
-                           meter: meter, particles: particles, sound: sound, process: process})[content.type] || null
+                           meter: meter, particles: particles, sound: sound, process: process, space: space})[content.type] || null
     }
 
+    Component { id: space; SpaceSky { spec: content.spec; running: content.canvas.runtimeActive } }
     Component {
         id: image
         Item {

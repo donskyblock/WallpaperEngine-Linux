@@ -59,7 +59,7 @@ private slots:
         auto *page = view.rootObject(); QVERIFY(page); view.show();
         QImage image(16, 16, QImage::Format_RGB32); image.fill(Qt::red); QVERIFY(image.save(dir.filePath("a.png")));
         QFile ics(dir.filePath("a.ics")); QVERIFY(ics.open(QIODevice::WriteOnly)); ics.write("BEGIN:VEVENT\nDTSTART:20991231T100000\nSUMMARY:x\nEND:VEVENT\n"); ics.close();
-        for (const auto &type : {"text", "clock", "shape", "analogclock", "countdown", "calendar", "agenda", "nowplaying", "visualizer", "meter", "particles", "widget"}) {
+        for (const auto &type : {"text", "clock", "shape", "analogclock", "countdown", "calendar", "agenda", "nowplaying", "visualizer", "meter", "particles", "widget", "space"}) {
             QVERIFY(QMetaObject::invokeMethod(page, "add", Q_ARG(QVariant, type), Q_ARG(QVariant, "")));
             QTest::qWait(60); // selected, so its property panel is built too
         }
@@ -67,14 +67,14 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(page, "update", Q_ARG(QVariant, "animation"), Q_ARG(QVariant, "pulse")));
         QTest::qWait(200);
         auto layers = [&] { return page->property("project").value<QJSValue>().toVariant().toMap().value("layers").toList(); };
-        QCOMPARE(layers().size(), 13);
+        QCOMPARE(layers().size(), 14);
         if (const auto out = qEnvironmentVariable("WPE_SHOT"); !out.isEmpty()) view.grabWindow().save(out);
         const auto saved = controller.studio()->saveProject(page->property("project").value<QJSValue>().toVariant().toMap());
         QVERIFY2(!saved.isEmpty(), qPrintable(controller.studio()->error()));
         QCOMPARE(controller.studio()->loadProject(saved).value("version").toInt(), 3);
         QVERIFY(QMetaObject::invokeMethod(page, "undo")); QVERIFY(QMetaObject::invokeMethod(page, "undo"));
-        QCOMPARE(layers().size(), 12);
-        QVERIFY(QMetaObject::invokeMethod(page, "redo")); QCOMPARE(layers().size(), 13);
+        QCOMPARE(layers().size(), 13);
+        QVERIFY(QMetaObject::invokeMethod(page, "redo")); QCOMPARE(layers().size(), 14);
         for (const auto &batch : warnings) for (const auto &error : qvariant_cast<QList<QQmlError>>(batch[0])) QVERIFY2(false, qPrintable(error.toString()));
     }
     void createsPreviewsAndReopensPortableWallpaper() {

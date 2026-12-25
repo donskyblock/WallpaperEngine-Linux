@@ -57,7 +57,7 @@ bool validateNativeProject(const QJsonObject &p, const QString &dir, QString *er
         const auto l = v.toObject();
         const auto type = l.value("type").toString();
         static const QStringList basic{"image", "video", "text", "clock", "widget"};
-        static const QStringList extended{"shape", "analogclock", "countdown", "calendar", "agenda", "nowplaying", "visualizer", "meter", "particles", "sound", "process"};
+        static const QStringList extended{"shape", "analogclock", "countdown", "calendar", "agenda", "nowplaying", "visualizer", "meter", "particles", "sound", "process", "space"};
         if (!basic.contains(type) && !extended.contains(type)) return fail("Unsupported layer type.");
         if (extended.contains(type) && version < 3) return fail("This element requires format version 3.");
         if (type == "widget" && version < 2) return fail("Custom widgets require format version 2.");

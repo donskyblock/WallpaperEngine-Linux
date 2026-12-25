@@ -30,3 +30,5 @@ add_test(NAME widget_dbus COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_widg
 qt_add_executable(test_elements test_elements.cpp)
 target_link_libraries(test_elements PRIVATE wpecore Qt6::Test)
 add_test(NAME elements COMMAND test_elements)
+
+wpe_add_space_shaders(test_creator)

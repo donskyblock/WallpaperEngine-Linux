@@ -29,7 +29,22 @@ function el(type, name, group, w, h, extra, defaults, fields, text) {
     return {type: type, name: name, group: group, w: w, h: h, asset: extra, defaults: defaults || {}, fields: fields || [], typography: text === true}
 }
 
+// The space sky's settings are the original mod's, with its usual values for each aurora look.
+var looks = {Curtains: [65, 61, 100, 100, 100, 100, 0, 0, 0, 0], Pillars: [70, 26, 0, 25, 50, 180, 10, 0, 0, 0], Rays: [68, 15, 0, 40, 120, 120, 0, 0, 0, 0]}
+var auroraNames = [["storm", "Storm strength", 100], ["energy", "Particle energy", 100], ["twist", "Twist", 100], ["move", "Movement %", 1000],
+    ["oxygen", "Oxygen %", 300], ["nitrogen", "Nitrogen %", 300], ["hydrogen", "Hydrogen %", 300], ["helium", "Helium %", 300], ["neon", "Neon %", 300], ["sodium", "Sodium %", 300]]
+function auroraFields(look) {
+    var usual = looks[look] || looks.Curtains
+    return auroraNames.map(function (n, i) { return num((looks[look] ? look : "Curtains").toLowerCase() + "_" + n[0], n[1], usual[i], 0, n[2]) })
+}
+var spaceFields = [flag("spaceShown", "Space (off: plain night sky)", true), num("detail", "Detail", 6, 1, 10), num("brightness", "Brightness %", 100, 10, 300),
+    num("stars", "Stars %", 100, 0, 300), num("nebulas", "Nebulas %", 100, 0, 300), num("speed", "Orbit speed %", 100, 0, 1000),
+    num("sun", "Sun, degrees from overhead", 20, 0, 60), num("yaw", "Look direction (degrees)", 163, -180, 180), num("pitch", "Look up (degrees)", 40, -20, 89),
+    num("fov", "Field of view", 105, 30, 120), num("renderScale", "Render resolution %", 75, 25, 100), num("fps", "Frames per second", 30, 5, 60),
+    flag("auroraEnabled", "Aurora", true), pick("auroraLook", "Aurora look", "Curtains", ["Curtains", "Pillars", "Rays"])]
+
 var all = [
+    el("space", "Space sky", "Sky", 1, 1, null, {}, spaceFields),
     el("image", "Image or GIF", "Media", 1, 1, images, {}, [file("source", "File", images), pick("fit", "Fit", "fill", ["fill", "fit", "stretch", "tile"]), flag("mirror", "Mirror", false)]),
     el("video", "Video", "Media", 1, 1, videos, {}, [file("source", "File", videos), pick("fit", "Fit", "fill", ["fill", "fit", "stretch"]), num("speed", "Playback speed", 1, 0.25, 3)]),
     el("sound", "Sound", "Media", 0.2, 0.08, sounds, {}, [file("source", "File", sounds), num("level", "Level %", 100, 0, 100), flag("loop", "Loop", true)]),
@@ -66,6 +81,7 @@ function fieldsFor(layer) {
     var e = find(layer)
     if (!e) return []
     var out = [{section: e.name}].concat(e.fields)
+    if (e.type === "space") out = out.concat([{section: "Aurora gases"}], auroraFields(layer.auroraLook || "Curtains"))
     if (e.typography) out = out.concat([{section: "Text"}], typography)
     if (e.type !== "shape") out = out.concat([{section: "Box"}], box)
     else out = out.concat([{section: "Box"}, box[0], box[1], box[2], box[3]])
@@ -81,6 +97,7 @@ function make(e, source) {
 function entry(name) { for (var i = 0; i < all.length; ++i) if (all[i].name === name) return all[i]; return null }
 
 var templates = [
+    {name: "Deep space", background: "#05060c", items: [["Space sky", {}]]},
     {name: "Calm clock", background: "#14151f", items: [["Digital clock", {y: 0.34}], ["Date", {y: 0.54}], ["Particles", {count: 30, opacity: 0.4}]]},
     {name: "Music desk", background: "#0f1020", items: [["Audio visualiser", {x: 0.1, y: 0.68}], ["Now playing", {x: 0.33, y: 0.4}], ["Digital clock", {y: 0.1}]]},
     {name: "Dashboard", background: "#181a22", items: [["Digital clock", {x: 0.05, y: 0.08}], ["Month calendar", {x: 0.7, y: 0.08}],

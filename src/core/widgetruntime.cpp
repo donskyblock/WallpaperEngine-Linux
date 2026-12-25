@@ -12,6 +12,7 @@
 #include <QJSEngine>
 #include <QJSValue>
 #include <QColor>
+#include "space/spacesky.h"
 #include <QDateTime>
 #include <QFile>
 #include <QJsonDocument>
@@ -341,5 +342,5 @@ void WidgetRuntime::tick() {
     }
     emit framesChanged();
 }
-void registerNativeWidgets() { qmlRegisterType<WidgetRuntime>("Wpe.Native", 1, 0, "WidgetRuntime"); }
+void registerNativeWidgets() { qmlRegisterType<WidgetRuntime>("Wpe.Native", 1, 0, "WidgetRuntime"); qmlRegisterType<SpaceSky>("Wpe.Native", 1, 0, "SpaceSky"); }
 }

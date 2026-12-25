@@ -43,3 +43,5 @@ install(TARGETS wpe-linux DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 qt_add_resources(wpe-linux native_canvas PREFIX "/shared" BASE ${CMAKE_SOURCE_DIR}/src/shared FILES ${WPE_SHARED_QML})
 target_link_libraries(wpe-linux PRIVATE Qt6::Multimedia)
+
+wpe_add_space_shaders(wpe-linux)

@@ -19,6 +19,7 @@ Item {
     readonly property var layerData: selected >= 0 && selected < project.layers.length ? project.layers[selected] : ({})
     // Rebuilt only when the selection or its type changes, so typing keeps focus.
     readonly property string layerType: layerData.type || ""
+    readonly property string layerLook: layerData.auroraLook || "Curtains"
 
     function blank() { return {format: "wpe-native", version: 1, title: "My wallpaper", background: "#101820", layers: []} }
     function clone(o) { return JSON.parse(JSON.stringify(o)) }
@@ -325,7 +326,7 @@ Item {
                     Button { visible: page.layerType === "widget"; Layout.fillWidth: true; text: qsTr("Edit JavaScript…"); onClicked: page.editScript() }
                     Button { visible: page.layerType === "process"; Layout.fillWidth: true; text: qsTr("Review and allow script…"); onClicked: page.reviewScript() }
                     Repeater {
-                        model: page.layerType === "" ? [] : Elements.fieldsFor({type: page.layerType})
+                        model: page.layerType === "" ? [] : Elements.fieldsFor({type: page.layerType, auroraLook: page.layerLook})
                         delegate: ColumnLayout {
                             id: row
                             required property var modelData
