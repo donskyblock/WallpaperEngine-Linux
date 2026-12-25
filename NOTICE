@@ -15,3 +15,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 Full license text: see LICENSE in this directory, or https://www.gnu.org/licenses/gpl-3.0.txt
+
+Attributions
+------------
+Space sky element: based on original Java source by @thekingofderp_ (Discord),
+translated to C++ and integrated as a widget by donskyblock.
