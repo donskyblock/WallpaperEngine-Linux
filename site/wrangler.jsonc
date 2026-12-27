@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/install", "/install.sh"]
+    "run_worker_first": ["/install", "/install.sh", "/media/*.mp4"]
   },
   "observability": { "enabled": true }
 }
