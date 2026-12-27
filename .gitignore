@@ -41,3 +41,7 @@ Testing/
 *_autogen/
 .qt/
 .rcc/
+
+# Launch video output and Worker tooling
+/brag-output/
+.wrangler/

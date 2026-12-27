@@ -14,7 +14,7 @@ or bring in compatible Steam Workshop wallpapers.
 ![Wayland and X11](https://img.shields.io/badge/Wayland%20%7C%20X11-supported-FFBC00?logo=linux&logoColor=black)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
  
-[Features](#-features) · [Installation](#-installation) · [Quick start](#-quick-start) · [Compatibility](#-desktop-compatibility) · [Catalogue](#-catalogue) · [Contributing](#-contributing) · [Attributions](#-attributions)
+[Website](https://wpe.donsb.xyz) · [Features](#-features) · [Installation](#-installation) · [Quick start](#-quick-start) · [Compatibility](#-desktop-compatibility) · [Catalogue](#-catalogue) · [Contributing](#-contributing) · [Attributions](#-attributions)
  
 </div>
  
@@ -37,6 +37,14 @@ or bring in compatible Steam Workshop wallpapers.
 > Local media, Creator and Community all work without Steam.
  
 ## 📦 Installation
+ 
+```sh
+curl -fsSL https://wpe.donsb.xyz/install | sh
+```
+ 
+The script installs the Qt 6 libraries with your package manager, downloads the latest release, checks its SHA-256 and installs to `/usr/local`. If the prebuilt binary does not fit your system it builds the same release from source. [Read it first](site/public/install.sh) if you like. Tested on Fedora 45, Arch Linux, Ubuntu 26.04 and Debian 13. To remove the app, run the same command with `| sh -s -- --uninstall`.
+ 
+### Build it yourself
  
 Build with a C++20 compiler, CMake 3.21+, Ninja, pkg-config and Qt 6.4+ development packages, including Qt Base, Declarative and Multimedia. Install the Qt Wayland runtime for Wayland sessions and the XCB development package for X11 wallpaper placement.
  

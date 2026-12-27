@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallpaper Engine for Linux: animated desktop wallpapers</title>
+<meta name="description" content="Animated desktop wallpapers, native on Linux. Build your own from layers, or use images, videos and Steam Workshop items. Wayland and X11. Free and open source.">
+<link rel="canonical" href="https://wpe.donsb.xyz/">
+<meta name="theme-color" content="#07080c">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wpe.donsb.xyz/">
+<meta property="og:title" content="Wallpaper Engine for Linux">
+<meta property="og:description" content="Animated desktop wallpapers, native on Linux. Install it in one line.">
+<meta property="og:image" content="https://wpe.donsb.xyz/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A black hole and a ringed planet, drawn by the app's Space sky element">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#install">Skip to install</a>
+
+<div class="wall" aria-hidden="true">
+  <video muted loop playsinline preload="none" poster="/media/event-horizon.jpg"></video>
+  <video muted loop playsinline preload="none"></video>
+</div>
+
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34">Wallpaper Engine <span>for Linux</span></a>
+  <nav aria-label="Main">
+    <a href="#creator">Creator</a>
+    <a href="#desktops">Desktops</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/donskyblock/WallpaperEngine-Linux">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-in">
+    <h1>Your wallpaper is a photo. Not this one.</h1>
+    <p class="lead">Wallpaper Engine for Linux puts animated wallpapers on your desktop. Native Qt 6, Wayland and X11, free and open source.</p>
+    <div class="cmd">
+      <code><b>$</b> curl -fsSL https://wpe.donsb.xyz/install | sh</code>
+      <button type="button" data-copy="curl -fsSL https://wpe.donsb.xyz/install | sh">Copy</button>
+    </div>
+    <p class="fine"><a href="/install">Read the script first</a>, or <a href="#install">see what it does</a>.</p>
+  </div>
+  <div class="switch">
+    <button type="button" id="random"><b>$</b> wpectl random</button>
+    <p>Now showing <strong id="now" aria-live="polite">Event horizon</strong></p>
+  </div>
+</section>
+
+<div class="solid">
+<section class="film wrap">
+  <h2>See it move</h2>
+  <video controls playsinline preload="none" poster="/media/film.jpg" width="1920" height="1080">
+    <source src="/media/film.mp4" type="video/mp4">
+  </video>
+  <p class="note">24 seconds, sound on. Every wallpaper and window in it is the real app, and the visualiser is listening to the soundtrack.</p>
+</section>
+
+<section class="wrap" id="creator">
+  <div class="split">
+    <div>
+      <h2>Build your own, layer by layer</h2>
+      <p>Click an element to add it, then drag it where you want it. Edges snap, every change can be undone, and the preview is drawn by the same code as your desktop.</p>
+    </div>
+    <p class="aside">Four templates get you started: Deep space, Calm clock, Music desk and Dashboard.</p>
+  </div>
+  <figure class="app">
+    <video data-auto muted loop playsinline preload="none" poster="/media/creator.jpg" width="1536" height="960" aria-label="Adding a sky, a clock and an audio visualiser in the Creator, then dragging them into place"></video>
+  </figure>
+  <dl class="elements">
+    <div><dt>Media</dt><dd>Images and GIFs, video, sound</dd></div>
+    <div><dt>Time</dt><dd>Digital and analogue clocks, date, countdown</dd></div>
+    <div><dt>Calendar</dt><dd>Month view and upcoming events from an .ics file</dd></div>
+    <div><dt>Live data</dt><dd>Now playing, audio visualiser, CPU, memory, disk, battery and network</dd></div>
+    <div><dt>Effects</dt><dd>Snow, rain, bubbles, gradients, shapes</dd></div>
+    <div><dt>Code</dt><dd>Sandboxed JavaScript widgets, plus Python, Lua, Node or shell scripts you approve first</dd></div>
+  </dl>
+</section>
+</div>
+
+<section class="sky">
+  <div class="wrap">
+    <h2>There is a universe in it</h2>
+    <p>Space sky is a built-in element: a black hole, planets, nebulae and aurora, simulated in C++ and drawn by shaders. It is not a video. Point the camera anywhere, change the orbit speed, mix the gases in the aurora.</p>
+    <div class="views" role="group" aria-label="Choose this page's wallpaper">
+      <button type="button" data-wall="0"><img src="/media/event-horizon.jpg" alt="" width="1920" height="1080" loading="lazy"><span>Event horizon</span></button>
+      <button type="button" data-wall="1"><img src="/media/solar-system.jpg" alt="" width="1920" height="1080" loading="lazy"><span>Solar system</span></button>
+      <button type="button" data-wall="2"><img src="/media/ringed-giant.jpg" alt="" width="1920" height="1080" loading="lazy"><span>Ringed giant</span></button>
+      <button type="button" data-wall="3"><img src="/media/aurora.jpg" alt="" width="1920" height="1080" loading="lazy"><span>Aurora</span></button>
+    </div>
+    <p class="note">Four views of the same sky. Pick one to put it behind this page. Based on a Minecraft mod's sky by @thekingofderp_ on Discord.</p>
+  </div>
+</section>
+
+<div class="solid">
+<section class="wrap two">
+  <div>
+    <h2>Bind it to a key</h2>
+    <p><code>wpectl</code> controls the app from a terminal, a script or a shortcut.</p>
+    <pre class="code"><b>$</b> wpectl set ~/Videos/loop.mp4 -o DP-1
+<b>$</b> wpectl random
+<b>$</b> wpectl status
+<b>$</b> wpectl stop</pre>
+  </div>
+  <div class="tabs">
+    <div role="tablist" aria-label="Compositor">
+      <button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">Hyprland</button>
+      <button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Niri</button>
+      <button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Sway</button>
+    </div>
+    <pre class="code" role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">exec-once = wpe-linux --background
+bind = SUPER, W, exec, wpectl random</pre>
+    <pre class="code" role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden>spawn-at-startup "wpe-linux" "--background"
+Mod+W { spawn "wpectl" "random"; }</pre>
+    <pre class="code" role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" hidden>exec wpe-linux --background
+bindsym $mod+w exec wpectl random</pre>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Bring what you already have</h2>
+  <ul class="bring">
+    <li><h3>Your files</h3><p>Import an image or a video, pick a display, apply. No Steam needed.</p></li>
+    <li><h3>Steam Workshop</h3><p>Browse and download compatible items. This uses your Steam Web API key and <code>steamcmd</code>. Scene and Web wallpapers run through <a href="https://github.com/Almamu/linux-wallpaperengine">linux-wallpaperengine</a>.</p></li>
+    <li><h3>Community catalogues</h3><p>Load anyone's HTTPS catalogue. Every file is checked against its size and SHA-256 before it reaches your library.</p></li>
+  </ul>
+</section>
+
+<section class="wrap" id="desktops">
+  <h2>Made for the desktop you run</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Desktop support">
+  <table>
+    <thead><tr><th scope="col">Desktop</th><th scope="col">How wallpapers are placed</th><th scope="col">Testing</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Hyprland, Niri, Sway, River, COSMIC</th><td>On the layer-shell background layer</td><td>Tested with headless Sway</td></tr>
+      <tr><th scope="row">XFCE, Cinnamon, MATE and other X11 window managers</th><td>As an X11 desktop window</td><td>Tested with Openbox</td></tr>
+      <tr><th scope="row">KDE Plasma</th><td>Plasma wallpaper plugin for video, KWin for the rest</td><td>Needs testers</td></tr>
+      <tr><th scope="row">GNOME on Wayland</th><td>Bundled Shell extension</td><td>Needs testers</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">On Plasma and GNOME, install the add-on from Settings, Components after the first launch. If something is off on your setup, <a href="https://github.com/donskyblock/WallpaperEngine-Linux/issues">open an issue</a>.</p>
+</section>
+</div>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <h2>Install it in one line</h2>
+    <div class="cmd">
+      <code><b>$</b> curl -fsSL https://wpe.donsb.xyz/install | sh</code>
+      <button type="button" data-copy="curl -fsSL https://wpe.donsb.xyz/install | sh">Copy</button>
+    </div>
+    <div class="does">
+      <ol>
+        <li>Installs the Qt 6 libraries the app needs with your package manager. It asks for your password through <code>sudo</code>.</li>
+        <li>Downloads the latest <a href="https://github.com/donskyblock/WallpaperEngine-Linux/releases">GitHub release</a> and checks its SHA-256.</li>
+        <li>Installs to <code>/usr/local</code>. If the prebuilt binary does not fit your system, it builds the same release from source.</li>
+      </ol>
+      <dl>
+        <div><dt>Fedora 45</dt><dd>Prebuilt binary</dd></div>
+        <div><dt>Arch Linux</dt><dd>Builds from source</dd></div>
+        <div><dt>Ubuntu 26.04</dt><dd>Builds from source</dd></div>
+        <div><dt>Debian 13</dt><dd>Builds from source</dd></div>
+      </dl>
+    </div>
+    <p class="fine">Prefer to do it by hand? <a href="https://github.com/donskyblock/WallpaperEngine-Linux#-installation">Build it yourself</a>. To remove it later:</p>
+    <pre class="code" tabindex="0"><b>$</b> curl -fsSL https://wpe.donsb.xyz/install | sh -s -- --uninstall</pre>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>GPL-3.0-or-later. <a href="https://github.com/donskyblock/WallpaperEngine-Linux">Source on GitHub</a>.</p>
+    <p>An independent project, not affiliated with or endorsed by Wallpaper Engine, its developers or Valve.</p>
+  </div>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
