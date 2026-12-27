@@ -235,7 +235,7 @@ do_install() {
     if [ "$use_source" -eq 1 ]; then install_from_source; else install_binary; fi
     refresh_caches
 
-    if ! "$PREFIX/bin/wpe-linux" --version >/dev/null 2>&1 && ! QT_QPA_PLATFORM=offscreen "$PREFIX/bin/wpe-linux" --version >/dev/null 2>&1; then
+    if ! QT_QPA_PLATFORM=offscreen "$PREFIX/bin/wpe-linux" --version >/dev/null 2>&1; then
         die "installed, but wpe-linux does not start. Please report it: https://github.com/$REPO/issues"
     fi
 
