@@ -100,6 +100,13 @@ Item {
         update("x", Math.max(0, Math.min(1, (layerData.x || 0) + dx)))
         update("y", Math.max(0, Math.min(1, (layerData.y || 0) + dy)))
     }
+    function openProject(path) {
+        const doc = App.studio.loadProject(path)
+        if (!doc.format) { App.toast(App.studio.error, "error"); return false }
+        replaceProject(doc)
+        return true
+    }
+    function apply() { if (savedPath === "") save(); if (savedPath !== "") App.applyPath(savedPath) }
     function save() { savedPath = App.studio.saveProject(project) }
     function layerName(l) { const e = Elements.find(l); return l.name || (l.type === "text" ? l.text : "") || (e ? e.name : l.type) }
     function editScript() {
@@ -160,7 +167,7 @@ Item {
                 visible: dbusCheck.checked; Layout.fillWidth: true; Layout.preferredHeight: 110
                 TextArea { id: dbusEditor; font.family: "monospace"; wrapMode: TextEdit.NoWrap; selectByMouse: true }
             }
-            Label { id: scriptMessage; Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e76565" }
+            Label { id: scriptMessage; Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e05252" }
             Button {
                 Layout.alignment: Qt.AlignRight; text: qsTr("Apply script"); highlighted: true
                 onClicked: {
@@ -208,7 +215,7 @@ Item {
         id: openDialog
         title: qsTr("Open a native wallpaper")
         nameFilters: ["Native wallpaper (wallpaper.json)"]
-        onAccepted: { const doc = App.studio.loadProject(selectedFile.toString()); if (doc.format) page.replaceProject(doc) }
+        onAccepted: page.openProject(selectedFile.toString())
     }
 
     ColumnLayout {
@@ -217,9 +224,9 @@ Item {
         RowLayout {
             Layout.fillWidth: true; spacing: 6
             TextField { Layout.fillWidth: true; Layout.maximumWidth: 320; text: page.project.title; font.bold: true; onTextEdited: page.setRoot("title", text) }
-            ToolButton { text: "↶"; enabled: page.undoStack.length > 0; onClicked: page.undo(); ToolTip.visible: hovered; ToolTip.text: qsTr("Undo") }
-            ToolButton { text: "↷"; enabled: page.redoStack.length > 0; onClicked: page.redo(); ToolTip.visible: hovered; ToolTip.text: qsTr("Redo") }
-            Button { text: qsTr("Background"); onClicked: { colorDialog.fieldKey = ""; colorDialog.selectedColor = page.project.background; colorDialog.open() } }
+            ToolButton { icon.source: "qrc:/icons/ui/undo.png"; enabled: page.undoStack.length > 0; onClicked: page.undo(); ToolTip.visible: hovered; ToolTip.text: qsTr("Undo"); Accessible.name: qsTr("Undo") }
+            ToolButton { icon.source: "qrc:/icons/ui/redo.png"; enabled: page.redoStack.length > 0; onClicked: page.redo(); ToolTip.visible: hovered; ToolTip.text: qsTr("Redo"); Accessible.name: qsTr("Redo") }
+            Button { text: qsTr("Background colour"); onClicked: { colorDialog.fieldKey = ""; colorDialog.selectedColor = page.project.background; colorDialog.open() } }
             Item { Layout.fillWidth: true }
             Button {
                 text: qsTr("Templates"); onClicked: templateMenu.open()
@@ -228,9 +235,9 @@ Item {
                 }
             }
             Button { text: qsTr("New"); onClicked: page.replaceProject(page.blank()) }
-            Button { text: qsTr("Open…"); enabled: !App.studio.busy; onClicked: openDialog.open() }
-            Button { text: qsTr("Save"); enabled: !App.studio.busy; onClicked: page.save() }
-            Button { text: qsTr("Apply"); highlighted: true; enabled: page.savedPath !== ""; onClicked: App.applyPath(page.savedPath) }
+            Button { text: qsTr("Open…"); onClicked: openDialog.open() }
+            Button { text: qsTr("Save"); onClicked: page.save() }
+            Button { text: qsTr("Apply"); highlighted: true; icon.source: "qrc:/icons/ui/play.png"; enabled: page.project.layers.length > 0; onClicked: page.apply(); ToolTip.visible: hovered && page.savedPath === ""; ToolTip.text: qsTr("Saves to your library, then applies") }
         }
 
         RowLayout {
@@ -248,12 +255,12 @@ Item {
                         required property var modelData
                         required property int index
                         width: ListView.view.width; padding: 6
-                        text: "+ " + modelData.name
+                        text: modelData.name; icon.source: "qrc:/icons/ui/plus.png"; icon.width: 13; icon.height: 13
                         onClicked: page.choose(modelData)
                         ToolTip.visible: hovered; ToolTip.delay: 600; ToolTip.text: modelData.group
                     }
                 }
-                Label { text: qsTr("Layers, top first"); font.bold: true }
+                Label { text: qsTr("Layers, top first"); font.bold: true; Layout.topMargin: 8 }
                 ListView {
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredHeight: 2; clip: true
                     model: page.project.layers.length
@@ -263,17 +270,17 @@ Item {
                         readonly property int at: page.project.layers.length - 1 - index
                         readonly property var item: page.project.layers[at] || ({})
                         width: ListView.view.width; padding: 6
-                        text: page.layerName(item) + (item.hidden ? qsTr(" (hidden)") : "") + (item.locked ? " 🔒" : "")
+                        text: page.layerName(item) + (item.hidden ? qsTr(" (hidden)") : "") + (item.locked ? qsTr(" (locked)") : "")
                         highlighted: page.selected === at
                         onClicked: page.selected = at
                     }
                 }
                 RowLayout {
                     enabled: page.selected >= 0
-                    ToolButton { text: "▲"; onClicked: page.move(1); ToolTip.visible: hovered; ToolTip.text: qsTr("Bring forward") }
-                    ToolButton { text: "▼"; onClicked: page.move(-1); ToolTip.visible: hovered; ToolTip.text: qsTr("Send back") }
-                    ToolButton { text: "⧉"; onClicked: page.duplicate(); ToolTip.visible: hovered; ToolTip.text: qsTr("Duplicate") }
-                    ToolButton { text: "✕"; onClicked: page.remove(); ToolTip.visible: hovered; ToolTip.text: qsTr("Remove") }
+                    ToolButton { icon.source: "qrc:/icons/ui/up.png"; onClicked: page.move(1); ToolTip.visible: hovered; ToolTip.text: qsTr("Bring forward"); Accessible.name: qsTr("Bring forward") }
+                    ToolButton { icon.source: "qrc:/icons/ui/down.png"; onClicked: page.move(-1); ToolTip.visible: hovered; ToolTip.text: qsTr("Send back"); Accessible.name: qsTr("Send back") }
+                    ToolButton { icon.source: "qrc:/icons/ui/copy.png"; onClicked: page.duplicate(); ToolTip.visible: hovered; ToolTip.text: qsTr("Duplicate"); Accessible.name: qsTr("Duplicate") }
+                    ToolButton { icon.source: "qrc:/icons/ui/trash.png"; onClicked: page.remove(); ToolTip.visible: hovered; ToolTip.text: qsTr("Remove"); Accessible.name: qsTr("Remove") }
                 }
             }
 
@@ -301,7 +308,7 @@ Item {
                     Label { Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.65; text: qsTr("Drag to move, corner to resize. Hold Alt to skip snapping.") }
                     CheckBox { text: qsTr("Preview sound"); checked: page.previewSound; onClicked: page.previewSound = checked }
                 }
-                Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e76565"; visible: text !== ""; text: preview.scriptErrors.concat(App.studio.error ? [App.studio.error] : []).join("\n") }
+                Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: "#e05252"; visible: text !== ""; text: preview.scriptErrors.concat(App.studio.error ? [App.studio.error] : []).join("\n") }
                 RowLayout {
                     visible: page.savedPath !== ""
                     Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: qsTr("Saved. The folder includes every file you added, including calendars, so check it before sharing.") }
@@ -372,7 +379,7 @@ Item {
                                 RowLayout {
                                     Button { text: qsTr("Choose…"); onClicked: { assetDialog.fieldKey = row.f.k; assetDialog.nameFilters = row.f.filters; assetDialog.open() } }
                                     Label { Layout.fillWidth: true; elide: Text.ElideMiddle; text: String(row.value || "").split("/").pop() }
-                                    ToolButton { visible: !!row.value && row.f.k !== "source"; text: "✕"; onClicked: page.update(row.f.k, "") }
+                                    ToolButton { visible: !!row.value && row.f.k !== "source"; icon.source: "qrc:/icons/ui/close.png"; icon.width: 14; icon.height: 14; onClicked: page.update(row.f.k, "") }
                                 }
                             }
                         }

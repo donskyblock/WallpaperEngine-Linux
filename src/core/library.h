@@ -13,6 +13,8 @@ struct Classified {
 Classified classify(const QString &path, const QString &typeHint = {});
 
 QList<LibraryItem> scanLibrary(const QString &downloadDir);
+// Thumbnails the app draws for wallpapers that come without one.
+QString thumbnailPath(const QString &itemId);
 QString workshopContentDir(const QString &downloadDir); // <dir>/steamapps/workshop/content/431960
 
 } // namespace wpe

@@ -33,7 +33,7 @@ private:
 class LibraryModel : public QAbstractListModel {
     Q_OBJECT
 public:
-    enum Roles { IdRole = Qt::UserRole + 1, TitleRole, PathRole, PreviewRole, TypeRole, WorkshopIdRole, ActiveRole };
+    enum Roles { IdRole = Qt::UserRole + 1, TitleRole, PathRole, PreviewRole, TypeRole, WorkshopIdRole, ActiveRole, CatalogKeyRole, AuthorRole, FolderRole };
     explicit LibraryModel(QObject *parent = nullptr) : QAbstractListModel(parent) {}
 
     int rowCount(const QModelIndex &p = {}) const override { return p.isValid() ? 0 : m_visible.size(); }
@@ -42,14 +42,16 @@ public:
 
     void setItems(const QList<LibraryItem> &items);
     void setFilter(const QString &text, const QString &type);
+    void setSort(const QString &sort); // name | newest
     void setActivePaths(const QSet<QString> &paths);
     QSet<QString> workshopIds() const;
+    const QList<LibraryItem> &all() const { return m_all; }
     Q_INVOKABLE QVariantMap get(int row) const;
 
 private:
     void refilter();
     QList<LibraryItem> m_all, m_visible;
-    QString m_text, m_type;
+    QString m_text, m_type, m_sort = "newest";
     QSet<QString> m_active;
 };
 

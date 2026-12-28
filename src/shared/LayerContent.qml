@@ -304,9 +304,14 @@ Item {
                     readonly property real b: Math.abs((seed * 17.3) % 1)
                     width: (3 + b * 7) * content.unit * (sky.rain ? 0.4 : 1); height: sky.rain ? width * 10 : width; radius: width / 2
                     x: a * sky.width; color: content.ink; opacity: 0.3 + b * 0.6
-                    NumberAnimation on y {
-                        from: sky.rising ? sky.height + dot.height : -dot.height; to: sky.rising ? -dot.height : sky.height + dot.height
-                        duration: (sky.rain ? 900 : 9000) * (1 + dot.a) / Math.max(0.1, content.field("speed", 1))
+                    // Each one starts part of the way down, so they fill the screen from the first frame. Bigger ones are nearer, so faster.
+                    readonly property real start: Math.abs((seed * 131.9) % 1)
+                    property real travel: 0
+                    readonly property real passed: (travel + start) % 1
+                    y: -height + (sky.rising ? 1 - passed : passed) * (sky.height + 2 * height)
+                    NumberAnimation on travel {
+                        from: 0; to: 1
+                        duration: (sky.rain ? 900 : 9000) * (2 - dot.b) / Math.max(0.1, content.field("speed", 1))
                         loops: Animation.Infinite; running: content.canvas.runtimeActive
                     }
                 }

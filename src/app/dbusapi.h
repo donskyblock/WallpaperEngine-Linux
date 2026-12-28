@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <QDBusAbstractAdaptor>
+#include <QDBusMessage>
 
 namespace wpe {
 class AppController;
@@ -16,6 +17,7 @@ public:
 public slots:
     void SetWallpaper(const QString &path, const QString &type, const QString &output);
     void Random(const QString &output);
+    void InstallCommunity(const QString &id, const QString &output, const QDBusMessage &message); // replies when it is applied
     void Stop(const QString &output);
     void Restore();
     QString Outputs();

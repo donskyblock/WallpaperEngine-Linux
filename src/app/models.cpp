@@ -2,6 +2,7 @@
 #include "models.h"
 
 #include <QUrl>
+#include <algorithm>
 
 namespace wpe {
 
@@ -72,7 +73,8 @@ QVariantMap WorkshopModel::get(int row) const
 QHash<int, QByteArray> LibraryModel::roleNames() const
 {
     return {{IdRole, "itemId"}, {TitleRole, "title"}, {PathRole, "path"}, {PreviewRole, "previewUrl"},
-            {TypeRole, "contentType"}, {WorkshopIdRole, "workshopId"}, {ActiveRole, "active"}};
+            {TypeRole, "contentType"}, {WorkshopIdRole, "workshopId"}, {ActiveRole, "active"},
+            {CatalogKeyRole, "catalogKey"}, {AuthorRole, "author"}, {FolderRole, "folder"}};
 }
 
 QVariant LibraryModel::data(const QModelIndex &i, int role) const
@@ -87,6 +89,9 @@ QVariant LibraryModel::data(const QModelIndex &i, int role) const
     case TypeRole: return it.contentType;
     case WorkshopIdRole: return it.workshopId;
     case ActiveRole: return m_active.contains(it.path);
+    case CatalogKeyRole: return it.catalogKey;
+    case AuthorRole: return it.author;
+    case FolderRole: return it.folder;
     }
     return {};
 }
@@ -104,15 +109,25 @@ void LibraryModel::setFilter(const QString &text, const QString &type)
     refilter();
 }
 
+void LibraryModel::setSort(const QString &sort)
+{
+    m_sort = sort;
+    refilter();
+}
+
 void LibraryModel::refilter()
 {
     beginResetModel();
     m_visible.clear();
     for (const LibraryItem &it : std::as_const(m_all)) {
         if (!m_type.isEmpty() && m_type != "all" && it.contentType != m_type.toLower()) continue;
-        if (!m_text.isEmpty() && !it.title.contains(m_text, Qt::CaseInsensitive)) continue;
+        if (!m_text.isEmpty() && !it.title.contains(m_text, Qt::CaseInsensitive) && !it.author.contains(m_text, Qt::CaseInsensitive)) continue;
         m_visible << it;
     }
+    std::stable_sort(m_visible.begin(), m_visible.end(), [this](const LibraryItem &a, const LibraryItem &b) {
+        if (m_sort == "newest" && a.added != b.added) return a.added > b.added;
+        return QString::localeAwareCompare(a.title, b.title) < 0;
+    });
     endResetModel();
 }
 

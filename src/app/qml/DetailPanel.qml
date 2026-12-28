@@ -13,7 +13,7 @@ Pane {
     readonly property real rating: (item.votesUp + item.votesDown) > 0 ? item.votesUp / (item.votesUp + item.votesDown) : 0
 
     padding: 0
-    background: Rectangle { color: root.palette.window; Rectangle { width: 1; height: parent.height; color: Qt.alpha(root.palette.text, 0.12) } }
+    background: Rectangle { color: root.palette.base; Rectangle { width: 1; height: parent.height; color: Qt.alpha(root.palette.text, 0.12) } }
 
     ScrollView {
         anchors.fill: parent
@@ -34,12 +34,7 @@ Pane {
                     asynchronous: true
                 }
                 TypeBadge { anchors { left: parent.left; top: parent.top; margins: 12 } kind: root.item.contentType ?? "" }
-                ToolButton {
-                    anchors { right: parent.right; top: parent.top; margins: 6 }
-                    icon.name: "window-close"
-                    text: "✕"
-                    onClicked: root.closeRequested()
-                }
+                PanelClose { onClicked: root.closeRequested() }
             }
 
             ColumnLayout {
@@ -98,7 +93,7 @@ Pane {
                         highlighted: true
                         visible: root.item.downloaded === true
                         text: qsTr("Apply wallpaper")
-                        icon.name: "media-playback-start"
+                        icon.source: "qrc:/icons/ui/play.png"
                         enabled: !App.applying
                         onClicked: App.applyWorkshopId(root.item.itemId)
                     }
@@ -108,7 +103,7 @@ Pane {
                         visible: root.item.downloaded !== true
                         enabled: root.progress === ""
                         text: root.progress === "" ? qsTr("Download") : qsTr("Downloading…")
-                        icon.name: "folder-download"
+                        icon.source: "qrc:/icons/ui/download.png"
                         onClicked: App.download(root.item.itemId)
                     }
                     Label {
@@ -125,7 +120,7 @@ Pane {
                         Layout.fillWidth: true
                         flat: true
                         text: qsTr("Open on Steam")
-                        icon.name: "internet-services"
+                        icon.source: "qrc:/icons/ui/external.png"
                         onClicked: App.openExternal("https://steamcommunity.com/sharedfiles/filedetails/?id=" + root.item.itemId)
                     }
                 }

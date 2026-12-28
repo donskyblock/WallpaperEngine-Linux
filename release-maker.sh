@@ -53,11 +53,11 @@ work=$(mktemp -d "$output/.release.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
 # Work on a copy of the sources so the version change never touches your checkout
-files=(.gitignore build.sh install.sh release-maker.sh CMakeLists.txt CONTRIBUTING.md
+files=(.gitignore build.sh install.sh release-maker.sh CHANGELOG.md CMakeLists.txt CONTRIBUTING.md
     LICENSE NOTICE README.md catalog data docs examples extensions src tests tools)
 src="$work/src"
 mkdir -- "$src"
-tar -C "$root" -cf - "${files[@]}" | tar -C "$src" -xf -
+tar -C "$root" --exclude=__pycache__ -cf - "${files[@]}" | tar -C "$src" -xf -
 
 if [[ -n $numeric ]]; then
     WPE_NEW_VERSION=$numeric perl -0pi -e \
@@ -99,5 +99,9 @@ tar -czf "$work/$binary_archive" --owner=0 --group=0 -C "$work/stage" usr
     cd -- "$work"
     sha256sum "$binary_archive" "$source_archive" > "$name-SHA256SUMS"
 )
-mv -- "$work/$binary_archive" "$work/$source_archive" "$work/$name-SHA256SUMS" "$output/"
+
+# Release notes: this version's part of the changelog
+awk -v v="$version" '/^## /{on=($2==v)} on' "$src/CHANGELOG.md" > "$work/$name-notes.md"
+[[ -s $work/$name-notes.md ]] || printf 'Note: CHANGELOG.md has no section for %s\n' "$version" >&2
+mv -- "$work/$name-notes.md" "$work/$binary_archive" "$work/$source_archive" "$work/$name-SHA256SUMS" "$output/"
 printf 'Release %s written to %s\n' "$version" "$output"

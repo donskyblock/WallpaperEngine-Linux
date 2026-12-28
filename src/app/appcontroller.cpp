@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "appcontroller.h"
 
+#include "changelog.h"
+#include "library.h"
+#include "nativeproject.h"
 #include "tools.h"
 
+#include <QCoreApplication>
 #include <QDesktopServices>
+#include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QScreen>
 #include <QLocale>
@@ -11,7 +17,6 @@
 #include <QTimer>
 #include <QUrl>
 
-#include <QGuiApplication>
 #include <QPalette>
 #include <QSettings>
 #include <QStandardPaths>
@@ -43,10 +48,16 @@ QVariantMap AppController::themeColors() const
 }
 
 AppController::AppController(Settings *settings, WallpaperManager *manager, QObject *parent)
-    : QObject(parent), m_settings(settings), m_manager(manager), m_studio(settings, this)
+    : QObject(parent), m_settings(settings), m_manager(manager), m_studio(settings, this), m_catalog(settings, this)
 {
     connect(&m_studio, &Studio::installed, this, [this](const QString &) { refreshLibrary(); emit toast(tr("Wallpaper saved to your library"), "success"); });
+    connect(&m_catalog, &Catalog::installed, this, [this](const QString &, const QString &key) { refreshLibrary(); emit toast(tr("Added %1 to your library").arg(m_catalog.find(key).value("title").toString()), "success"); });
+    connect(&m_catalog, &Catalog::installFailed, this, [this](const QString &, const QString &error) { emit toast(error, "error"); });
     m_onboarding = settings->needsOnboarding();
+    // Show what changed once after an update, but not on a first run.
+    const QString version = QCoreApplication::applicationVersion();
+    if (m_onboarding) setUiState("lastVersion", version);
+    else m_whatsNew = uiState("lastVersion", QString()).toString() != version && !changelog().isEmpty() && changelog().first().toMap().value("version") == version;
     refreshTools();
     refreshLibrary();
 
@@ -138,7 +149,14 @@ void AppController::setSelectedOutput(const QString &o)
 QVariantList AppController::active() const
 {
     QVariantList l;
-    for (const QJsonValue &v : m_manager->status()) l << v.toObject().toVariantMap();
+    for (const QJsonValue &v : m_manager->status()) {
+        QVariantMap m = v.toObject().toVariantMap();
+        const QString path = m.value("path").toString();
+        m["title"] = QFileInfo(path).completeBaseName();
+        for (const LibraryItem &it : m_library.all())
+            if (it.path == path) { m["title"] = it.title; if (!it.previewPath.isEmpty()) m["preview"] = QUrl::fromLocalFile(it.previewPath); break; }
+        l << m;
+    }
     return l;
 }
 
@@ -207,8 +225,77 @@ void AppController::refreshLibrary()
 {
     m_library.setItems(scanLibrary(m_settings->data().downloadDir));
     m_workshop.setDownloaded(m_library.workshopIds());
+    emit libraryChanged();
     syncActive();
 }
+
+QVariantMap AppController::installedKeys() const
+{
+    QVariantMap m;
+    for (const LibraryItem &it : m_library.all()) if (!it.catalogKey.isEmpty()) m[it.catalogKey] = it.path;
+    return m;
+}
+
+void AppController::removeLibraryItem(int row)
+{
+    const QVariantMap it = m_library.get(row);
+    const QString folder = it.value("folder").toString();
+    if (folder.isEmpty()) return;
+    for (const QJsonValue &v : m_manager->status())
+        if (v.toObject().value("path").toString() == it.value("path").toString()) m_manager->stop(v.toObject().value("output").toString());
+    if (!QFile::moveToTrash(folder)) { emit toast(tr("Could not move \"%1\" to the bin, so it was left alone.").arg(it.value("title").toString()), "error"); return; }
+    QFile::remove(thumbnailPath(it.value("itemId").toString()));
+    refreshLibrary();
+    emit toast(tr("Moved \"%1\" to the bin").arg(it.value("title").toString()), "info");
+}
+
+void AppController::openFolder(const QString &path)
+{
+    const QFileInfo fi(path);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(fi.isDir() ? path : fi.absolutePath()));
+}
+
+void AppController::applyCatalogKey(const QString &key)
+{
+    if (const QString path = installedKeys().value(key).toString(); !path.isEmpty()) applyPath(path);
+}
+
+QVariantList AppController::missingThumbnails() const
+{
+    QVariantList l;
+    for (const LibraryItem &it : m_library.all()) {
+        if (!it.previewPath.isEmpty()) continue;
+        QVariantMap doc;
+        if (it.contentType == "native") doc = readNativeProject(it.path).toVariantMap();
+        else if (it.contentType == "video")
+            doc = {{"format", "wpe-native"}, {"version", 1}, {"title", it.title}, {"background", "#000000"},
+                   {"layers", QVariantList{QVariantMap{{"type", "video"}, {"source", QFileInfo(it.path).fileName()}}}}};
+        if (!doc.isEmpty()) l << QVariantMap{{"id", it.id}, {"document", doc}, {"baseUrl", QUrl::fromLocalFile(QFileInfo(it.path).absolutePath() + '/')}};
+    }
+    return l;
+}
+
+QString AppController::thumbnailFile(const QString &itemId) const
+{
+    const QString path = thumbnailPath(itemId);
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    return path;
+}
+
+// ---- what changed ----------------------------------------------------------------------
+QVariantList AppController::changelog() const
+{
+    static const QVariantList log = [] { QFile f(":/CHANGELOG.md"); return f.open(QIODevice::ReadOnly) ? parseChangelog(QString::fromUtf8(f.readAll())) : QVariantList(); }();
+    return log;
+}
+QVariantList AppController::parseNotes(const QString &markdown) const { return parseChangelog(markdown); }
+void AppController::dismissWhatsNew()
+{
+    setUiState("lastVersion", QCoreApplication::applicationVersion());
+    if (m_whatsNew) { m_whatsNew = false; emit whatsNewChanged(); }
+}
+QVariant AppController::uiState(const QString &key, const QVariant &fallback) const { return QSettings(uiSettings(), QSettings::IniFormat).value(key, fallback); }
+void AppController::setUiState(const QString &key, const QVariant &value) { QSettings(uiSettings(), QSettings::IniFormat).setValue(key, value); }
 
 void AppController::filterLibrary(const QString &text, const QString &type) { m_library.setFilter(text, type); }
 
@@ -248,6 +335,21 @@ void AppController::applyRandom(const QString &output)
     if (items.isEmpty()) { emit toast(tr("Library is empty"), "error"); return; }
     const LibraryItem &it = items.at(QRandomGenerator::global()->bounded(items.size()));
     m_manager->apply(it.path, it.contentType, output);
+}
+
+void AppController::installAndApply(const QString &key, const QString &output, std::function<void(QString)> done)
+{
+    auto apply = [this, key, output, done] { m_manager->apply(installedKeys().value(key).toString(), {}, output); done({}); };
+    if (installedKeys().contains(key)) { apply(); return; }
+    auto install = [this, key, done, apply] {
+        auto *once = new QObject(this);
+        connect(&m_catalog, &Catalog::installed, once, [once, key, apply](const QString &, const QString &k) { if (k == key) { once->deleteLater(); apply(); } });
+        connect(&m_catalog, &Catalog::installFailed, once, [once, key, done](const QString &k, const QString &error) { if (k == key) { once->deleteLater(); done(error); } });
+        m_catalog.install(key);
+    };
+    if (!m_catalog.find(key).isEmpty()) { install(); return; }
+    connect(&m_catalog, &Catalog::loaded, this, install, Qt::SingleShotConnection);
+    m_catalog.refresh();
 }
 
 void AppController::stopWallpaper() { m_manager->stop(m_selectedOutput); }

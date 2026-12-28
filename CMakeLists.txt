@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(wpe-linux VERSION 0.3.0 DESCRIPTION "Wallpaper Engine for Linux (native Qt frontend)" LANGUAGES CXX)
+project(wpe-linux VERSION 0.3.1 DESCRIPTION "Wallpaper Engine for Linux (native Qt frontend)" LANGUAGES CXX)
 
 include(GNUInstallDirs)
 option(WPE_REQUIRE_LAYER_SHELL "Fail configuration if Qt 6 layer-shell support is unavailable" ON)

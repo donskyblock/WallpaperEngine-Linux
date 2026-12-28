@@ -3,6 +3,7 @@
 
 #include "tools.h"
 #include "nativeproject.h"
+#include "catalog.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -11,6 +12,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
+#include <QStandardPaths>
 
 namespace wpe {
 
@@ -83,7 +85,19 @@ static QString stableId(const QString &path)
     return QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex().left(16));
 }
 
-static void scanWorkshopRoot(const QString &root, QList<LibraryItem> &out, QSet<QString> &seen)
+QString thumbnailPath(const QString &itemId)
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/wpe-linux/thumbs/" + itemId + ".jpg";
+}
+
+static void usePreview(LibraryItem &it)
+{
+    if (!it.previewPath.isEmpty()) return;
+    const QFileInfo thumb(thumbnailPath(it.id));
+    if (thumb.exists() && thumb.lastModified() >= QFileInfo(it.path).lastModified()) it.previewPath = thumb.absoluteFilePath();
+}
+
+static void scanWorkshopRoot(const QString &root, bool owned, QList<LibraryItem> &out, QSet<QString> &seen)
 {
     const auto dirs = QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
     for (const QFileInfo &di : dirs) {
@@ -105,6 +119,9 @@ static void scanWorkshopRoot(const QString &root, QList<LibraryItem> &out, QSet<
                 if (d.exists(QLatin1String(n))) { prev = QLatin1String(n); break; }
         if (!prev.isEmpty() && d.exists(prev)) it.previewPath = d.filePath(prev);
         else if (c.kind == Kind::Image) it.previewPath = c.mainPath;
+        if (owned) it.folder = d.absolutePath();
+        it.added = di.lastModified().toSecsSinceEpoch();
+        usePreview(it);
         out << it;
         seen.insert(di.fileName());
     }
@@ -114,9 +131,9 @@ QList<LibraryItem> scanLibrary(const QString &downloadDir)
 {
     QList<LibraryItem> out;
     QSet<QString> seen;
-    scanWorkshopRoot(workshopContentDir(downloadDir), out, seen);
+    scanWorkshopRoot(workshopContentDir(downloadDir), true, out, seen);
     // Wallpapers the user already subscribed to through the real Steam client.
-    for (const QString &root : tools::steamWorkshopRoots()) scanWorkshopRoot(root, out, seen);
+    for (const QString &root : tools::steamWorkshopRoots()) scanWorkshopRoot(root, false, out, seen);
 
     // Loose image/video files dropped straight into the download dir.
     const auto files = QDir(downloadDir).entryInfoList(QDir::Files, QDir::Name);
@@ -129,6 +146,9 @@ QList<LibraryItem> scanLibrary(const QString &downloadDir)
         it.path = fi.absoluteFilePath();
         it.contentType = kindName(c.kind);
         if (c.kind == Kind::Image) it.previewPath = it.path;
+        it.folder = it.path;
+        it.added = fi.lastModified().toSecsSinceEpoch();
+        usePreview(it);
         out << it;
     }
     // Managed independent projects and imported media live separately from Workshop content.
@@ -146,7 +166,19 @@ QList<LibraryItem> scanLibrary(const QString &downloadDir)
             QFile metadata(QDir(di.absoluteFilePath()).filePath("project.json"));
             if (metadata.open(QIODevice::ReadOnly)) it.title = QJsonDocument::fromJson(metadata.readAll()).object().value("title").toString(it.title);
         }
+        const QDir folder(di.absoluteFilePath());
+        QFile source(folder.filePath(Catalog::kSourceFile));
+        if (source.open(QIODevice::ReadOnly)) {
+            const auto o = QJsonDocument::fromJson(source.read(65536)).object();
+            it.catalogKey = o.value("key").toString();
+            it.author = o.value("author").toString();
+        }
         if (c.kind == Kind::Image) it.previewPath = c.mainPath;
+        for (const char *ext : {"jpg", "jpeg", "png", "webp"})
+            if (const auto p = folder.filePath(QStringLiteral(".wpe-preview.") + ext); it.previewPath.isEmpty() && QFileInfo::exists(p)) it.previewPath = p;
+        it.folder = folder.absolutePath();
+        it.added = di.lastModified().toSecsSinceEpoch();
+        usePreview(it);
         out << it;
     }
     return out;

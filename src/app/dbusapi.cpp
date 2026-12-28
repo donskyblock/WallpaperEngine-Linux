@@ -3,6 +3,7 @@
 
 #include "appcontroller.h"
 
+#include <QDBusConnection>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -13,6 +14,13 @@ DBusApi::DBusApi(AppController *c) : QDBusAbstractAdaptor(c), m_c(c) {}
 
 void DBusApi::SetWallpaper(const QString &path, const QString &type, const QString &output) { m_c->manager()->apply(path, type, output); }
 void DBusApi::Random(const QString &output) { m_c->applyRandom(output); }
+void DBusApi::InstallCommunity(const QString &id, const QString &output, const QDBusMessage &message)
+{
+    message.setDelayedReply(true);
+    m_c->installAndApply(id, output, [message](const QString &error) {
+        QDBusConnection::sessionBus().send(error.isEmpty() ? message.createReply() : message.createErrorReply("org.wpelinux.Error.Install", error));
+    });
+}
 void DBusApi::Stop(const QString &output) { m_c->manager()->stop(output); }
 void DBusApi::Restore() { m_c->manager()->restore(); }
 void DBusApi::Show() { m_c->setWindowVisible(true); }

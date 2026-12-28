@@ -35,6 +35,10 @@ struct LibraryItem {
     QString previewPath; // may be empty
     QString contentType; // "video" | "scene" | "web" | "image" | "unknown"
     QString workshopId;  // empty for local files
+    QString catalogKey;  // set when it came from the Community catalogue
+    QString author;
+    QString folder;      // what "Remove" moves to the bin; empty when Steam manages it
+    qint64 added = 0;    // seconds since the epoch
     QJsonObject toJson() const;
 };
 

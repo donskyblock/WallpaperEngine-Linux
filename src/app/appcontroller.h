@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include "catalog.h"
 #include "models.h"
 #include "studio.h"
 #include "updater.h"
@@ -11,6 +12,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <QVariantMap>
+#include <functional>
 
 namespace wpe {
 
@@ -18,6 +20,11 @@ namespace wpe {
 class AppController : public QObject {
     Q_OBJECT
     Q_PROPERTY(wpe::Studio *studio READ studio CONSTANT)
+    Q_PROPERTY(wpe::Catalog *catalog READ catalog CONSTANT)
+    Q_PROPERTY(QVariantMap installedKeys READ installedKeys NOTIFY libraryChanged)
+    Q_PROPERTY(int libraryCount READ libraryCount NOTIFY libraryChanged)
+    Q_PROPERTY(QVariantList changelog READ changelog CONSTANT)
+    Q_PROPERTY(bool whatsNew READ whatsNew NOTIFY whatsNewChanged)
     Q_PROPERTY(wpe::Updater *updater READ updater CONSTANT)
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
     Q_PROPERTY(QVariantMap themeColors READ themeColors NOTIFY themeChanged)
@@ -45,6 +52,11 @@ public:
 
     Studio *studio() { return &m_studio; }
     Updater *updater() { return &m_updater; }
+    Catalog *catalog() { return &m_catalog; }
+    QVariantMap installedKeys() const; // catalogue key -> wallpaper path
+    int libraryCount() const { return m_library.all().size(); }
+    QVariantList changelog() const;
+    bool whatsNew() const { return m_whatsNew; }
     QString theme() const;
     void setTheme(const QString &theme); // dark | light | system
     QVariantMap themeColors() const;
@@ -78,10 +90,21 @@ public:
     Q_INVOKABLE void setSort(const QString &sort);
     Q_INVOKABLE void setTypeFilter(const QString &type);
     Q_INVOKABLE void filterLibrary(const QString &text, const QString &type);
+    Q_INVOKABLE void sortLibrary(const QString &sort) { m_library.setSort(sort); }
     Q_INVOKABLE void refreshLibrary();
+    Q_INVOKABLE void removeLibraryItem(int row);
+    Q_INVOKABLE void applyCatalogKey(const QString &key);
+    Q_INVOKABLE void openFolder(const QString &path);
+    Q_INVOKABLE QVariantList missingThumbnails() const; // [{id, path, contentType, document, baseUrl}]
+    Q_INVOKABLE QString thumbnailFile(const QString &itemId) const;
+    Q_INVOKABLE QVariantList parseNotes(const QString &markdown) const;
+    Q_INVOKABLE void dismissWhatsNew();
+    Q_INVOKABLE QVariant uiState(const QString &key, const QVariant &fallback) const;
+    Q_INVOKABLE void setUiState(const QString &key, const QVariant &value);
     Q_INVOKABLE void applyLibraryItem(int row);
     Q_INVOKABLE void applyWorkshopId(const QString &workshopId);
     Q_INVOKABLE void applyPath(const QString &pathOrUrl);
+    Q_INVOKABLE void playRandom() { applyRandom(m_selectedOutput); }
     Q_INVOKABLE void stopWallpaper();
     Q_INVOKABLE void download(const QString &itemId);
     Q_INVOKABLE void saveSettings(const QVariantMap &map);
@@ -98,9 +121,13 @@ public:
 
     // used by the D-Bus API
     void applyRandom(const QString &output);
+    // Installs (if needed) and applies a catalogue wallpaper; done(error) with an empty error on success.
+    void installAndApply(const QString &key, const QString &output, std::function<void(QString)> done);
 
 signals:
     void themeChanged();
+    void libraryChanged();
+    void whatsNewChanged();
     void windowVisibleChanged();
     void onboardingChanged();
     void environmentChanged();
@@ -124,6 +151,7 @@ private:
     Settings *m_settings;
     WallpaperManager *m_manager;
     Studio m_studio;
+    Catalog m_catalog;
     Updater m_updater;
     WorkshopClient m_client;
     SteamCmd m_steam;
@@ -142,6 +170,7 @@ private:
     quint64 m_total = 0;
     QVariantMap m_downloads; // itemId -> last progress line
     bool m_applying = false;
+    bool m_whatsNew = false;
 };
 
 } // namespace wpe

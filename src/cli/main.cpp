@@ -22,6 +22,7 @@ static int usage()
 {
     puts("usage: wpectl <command> [options]\n\n"
          "  set <path> [-o OUTPUT] [-t TYPE]   apply an image, video, or wallpaper folder\n"
+         "  install <id> [-o OUTPUT]           add a community wallpaper and apply it\n"
          "  random [-o OUTPUT]                 apply a random wallpaper from the library\n"
          "  stop [-o OUTPUT]                   stop (default: all outputs)\n"
          "  list                               list outputs\n"
@@ -64,6 +65,12 @@ int main(int argc, char **argv)
     if (cmd == "set") {
         if (path.isEmpty()) return usage();
         iface.call("SetWallpaper", QFileInfo(path).absoluteFilePath(), type, output);
+    } else if (cmd == "install") {
+        if (path.isEmpty()) return usage();
+        iface.setTimeout(60 * 60 * 1000); // answers once the download is done
+        const QDBusMessage reply = iface.call("InstallCommunity", path, output);
+        if (reply.type() == QDBusMessage::ErrorMessage) { fprintf(stderr, "wpectl: %s\n", qPrintable(reply.errorMessage())); return 1; }
+        printf("%s is in your library and applied\n", qPrintable(path));
     } else if (cmd == "random") iface.call("Random", output);
     else if (cmd == "stop") iface.call("Stop", output);
     else if (cmd == "restore") iface.call("Restore");

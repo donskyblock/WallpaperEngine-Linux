@@ -45,17 +45,19 @@ public:
     }
 };
 
-// Native look: KDE gets qqc2-desktop-style when it's installed, everyone else gets Fusion driven by the
-// platform palette (Qt reads the portal/theme colours). We never hard-code colours in QML.
-void chooseStyle(const QQmlEngine &engine, bool followSystem)
+// KDE keeps qqc2-desktop-style when the theme follows the desktop. Everyone else gets our own controls
+// (src/app/style), which take every colour from the window palette. Controls we don't draw use Fusion.
+void chooseStyle(QQmlEngine &engine, bool followSystem)
 {
+    engine.addImportPath("qrc:/qt/qml");
     if (!qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) return;
-    // A chosen dark or light theme needs Fusion; the KDE style would ignore our palette.
+    // Not for a chosen dark or light theme: the KDE style would ignore our palette.
     const bool kde = followSystem && qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains("KDE", Qt::CaseInsensitive);
     if (kde)
         for (const QString &p : engine.importPathList())
             if (QFileInfo::exists(p + "/org/kde/desktop/qmldir")) { QQuickStyle::setStyle("org.kde.desktop"); return; }
-    QQuickStyle::setStyle("Fusion");
+    QQuickStyle::setFallbackStyle("Fusion");
+    QQuickStyle::setStyle("WpeStyle");
 }
 } // namespace
 
@@ -78,7 +80,7 @@ int main(int argc, char **argv)
     QCommandLineOption oBg("background", "Start hidden (restores wallpapers, lives in the tray).");
     QCommandLineOption oOnb("onboarding", "Force the first-run wizard.");
     QCommandLineOption oShot("screenshot", "(dev) Save a screenshot of the window and quit.", "file");
-    QCommandLineOption oPage("page", "(dev) Open page: 0=Workshop 1=Library 2=Settings 3=Community 4=Creator", "n", "1");
+    QCommandLineOption oPage("page", "(dev) Open page: 0=Workshop 1=Library 2=Settings 3=Community 4=Creator", "n", "-1");
     QCommandLineOption oDemo("demo-data", "(dev) Fill Workshop with fake items using previews from <dir>.", "dir");
     p.addOptions({oBg, oOnb, oShot, oPage, oDemo});
     p.process(app);
