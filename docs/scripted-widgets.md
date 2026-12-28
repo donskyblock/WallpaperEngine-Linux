@@ -1,62 +1,34 @@
-# Scripted widgets and responsive wallpapers
+# Scripted widgets
 
-In **Creator**, add **Scripted widget**, or select any image, video, text or clock
-layer and choose **Edit layer script**. JavaScript is provided by Qt's existing
-QJSEngine; Lua is not required. Apply the script to preview it, then save to library.
-The script editor enables the data capabilities that the project uses and accepts
-JSON declarations for custom D-Bus property sources. Runtime errors appear below
-the preview. Scripts travel inside `wallpaper.json`, including in catalog installs.
+Write your own widget in JavaScript, or animate any other layer with a few lines. Scripts are sandboxed: they get no files, network or commands.
 
-Open [`examples/widgets/wallpaper.json`](../examples/widgets/wallpaper.json) in Creator
-for a working media card, playback progress, pointer animation, and UPower battery
-readout. The file has no external assets. Try the host directly with:
+## Try it
 
-```sh
-wpe-wallpaper-host --kind native --path /absolute/path/to/examples/widgets/wallpaper.json --placement x11-desktop
-```
-
-Choose the placement appropriate to your compositor, as for other native wallpapers.
-
-## Author API
-
-Scripted projects use `"version": 2`; existing version 1 data-only wallpapers still
-work. A layer's optional `script` string is a **function expression**:
+1. In **Creator**, add a **JavaScript widget** and press **Edit JavaScript…**.
+2. Tick the data it needs, such as **System stats**.
+3. Paste this and press **Apply script**:
 
 ```js
 function(ctx) {
+    const cpu = Math.round((ctx.system.cpu || 0) * 100);
     return {
-        text: ctx.media.title || 'Nothing playing',
-        x: ctx.mouse.x * 0.5,
-        rotation: Math.sin(ctx.time * 2) * 8,
-        background: '#243449',
+        text: 'CPU ' + cpu + '%',
+        rotation: Math.sin(ctx.time * 2) * 4,
+        background: cpu > 80 ? '#7a1f1f' : '#243449',
         radius: 24
     };
 }
 ```
 
-The function is called at approximately 30 frames per second while the wallpaper
-or preview is visible. Any layer can animate its transforms and opacity. Widget
-layers additionally render backgrounds, text, and `elements` containing `rect` or
-`text` primitives. No custom QML is loaded.
+Errors appear below the preview. [`examples/widgets/wallpaper.json`](../examples/widgets/wallpaper.json) is a bigger example, with a media card, a progress bar, pointer animation and a battery readout. Open it with **Open…** in Creator.
 
-| Context field | Meaning |
-|---|---|
-| `time`, `delta` | Seconds since document load and previous update (delta capped at 0.25 s) |
-| `width`, `height` | Current canvas size in logical pixels |
-| `mouse` | `{x, y, available, inside, pressed}`; x/y are normalized canvas coordinates |
-| `media` | Selected MPRIS player, or `{}` when none is available |
-| `dbus` | Values from declared read-only sources, keyed by their `id` |
+In a `wallpaper.json` the code goes in a layer's `script` field, with `"version": 2` or higher. It works on any layer, so you can also move an image or fade a video.
 
-`media` has `service`, `title`, `artist`, `album`, `status`, `playing`, `position`
-and `duration`. Times are seconds. A playing player takes priority over paused or
-stopped players; ties are resolved by service name. MPRIS services are discovered
-and polled asynchronously about once a second. No playerctl process is required.
-Position is the player's latest reported value, not a sample-accurate audio clock.
-The bridge uses the standard [MPRIS Player interface](https://specifications.freedesktop.org/mpris/latest/Player_Interface.html).
-Album-art URLs are not fetched by this API.
+## How it runs
 
-Scripts retain their own globals and closures until the document changes. A closure
-can keep animation state:
+Your script is one function expression. It is called about 30 times a second while the wallpaper is visible, and returns what to draw.
+
+To remember something between calls, wrap it in another function:
 
 ```js
 (function() {
@@ -68,40 +40,74 @@ can keep animation state:
 })()
 ```
 
-The context is a fresh snapshot each call; changing it does not change the host.
-Each scripted layer has a separate engine. Hiding a preview stops its frame and
-D-Bus polling timers. Document edits reset script state and data declarations.
+Each layer has its own engine, so scripts cannot see each other. Editing the wallpaper starts them again from scratch.
 
-## Visual output
+## What you can read
 
-Return an object with any of these fields; omitted fields use the original layer
-values. Output is filtered and numeric values are clamped. Static layer geometry
-in the manifest retains its original 0..1 validation.
+| Field | Meaning |
+| --- | --- |
+| `ctx.time`, `ctx.delta` | Seconds since the start, and since the last call |
+| `ctx.date` | The local date and time, as in `2026-12-28T21:41:00` |
+| `ctx.width`, `ctx.height` | Size of the wallpaper in pixels |
+| `ctx.mouse` | `x` and `y` from 0 to 1, `available`, `inside` and `pressed` |
+| `ctx.media` | What is playing, or `{}` |
+| `ctx.system` | How busy the computer is |
+| `ctx.audio` | What the computer is playing, as numbers |
+| `ctx.dbus` | Values from your [D-Bus sources](#read-a-d-bus-property) |
 
-| Field | Units / accepted range |
-|---|---|
-| `x`, `y` | Relative to canvas, -2..2 (offscreen animation allowed) |
-| `width`, `height` | Relative to canvas, 0.001..4 |
-| `opacity` | 0..1 |
-| `rotation` | Degrees, -36000..36000 |
-| `scale` | 0.001..10 |
-| `text` | Plain text, up to 8192 characters |
-| `color`, `background` | Valid Qt colour strings |
-| `fontSize`, `radius` | 1080-pixel reference display units, 1..512 / 0..512 |
-| `elements` | Up to 128 rect/text objects, for `widget` layers |
+`ctx.media` has `title`, `artist`, `album`, `artUrl`, `status`, `playing`, `position`, `duration` and `service`. Times are in seconds. It is updated about once a second. If there are several players, the one that is playing wins.
 
-Elements have `type: 'rect'` or `type: 'text'` and the same primitive visual fields.
-Their x/y/width/height are relative to the widget bounds. They are drawn in array
-order above the widget's own text/background. Element scale and nested elements
-are not supported. To animate an image or video, add a script to that media layer;
-its bundled asset stays fixed. Scripts cannot substitute asset paths or fetch URLs.
+`ctx.system` has `cpu`, `memory`, `disk` and `battery` from 0 to 1, `charging`, and `download` and `upload` in bytes per second. `battery` is missing on a computer without one.
 
-## Capabilities and D-Bus
+`ctx.audio` has `level` and `bass` from 0 to 1, `bands` with 32 values from low to high, and `available`.
 
-Declare needed inputs at the document's top level:
+## What you can return
+
+Leave a field out to keep what the layer already has. Numbers outside the range are clamped.
+
+| Field | Range |
+| --- | --- |
+| `x`, `y` | Part of the screen, from -2 to 2 |
+| `width`, `height` | Part of the screen, from 0.001 to 4 |
+| `opacity` | 0 to 1 |
+| `rotation` | Degrees |
+| `scale` | 0.001 to 10 |
+| `text` | Up to 8192 characters |
+| `color`, `background` | Colours, as `#rrggbb` or `#aarrggbb` |
+| `fontSize`, `radius` | Up to 512, for a display 1080 pixels high |
+| `elements` | Up to 128 shapes, for widget layers |
+
+Each of the `elements` has `type: 'rect'` or `type: 'text'` and the same fields, apart from `scale`. Their position and size are part of the widget, not the screen. The first is drawn at the bottom:
+
+```js
+function(ctx) {
+    const bands = ctx.audio.bands || [];
+    return {
+        elements: bands.map((v, i) => ({
+            type: 'rect', x: i / bands.length, y: 1 - v,
+            width: 0.8 / bands.length, height: Math.max(0.01, v), background: '#8bdcec'
+        }))
+    };
+}
+```
+
+A script cannot change which file a layer shows, or load one from the internet.
+
+## Capabilities
+
+A wallpaper lists the data its scripts read. Creator does this for you when you tick the boxes. In the file it looks like this:
 
 ```json
-"capabilities": ["media", "pointer", "dbus"],
+"capabilities": ["media", "system", "audio", "pointer", "dbus"]
+```
+
+Anything not listed stays empty.
+
+### Read a D-Bus property
+
+With `dbus` you can read up to 16 properties from other programs, once a second:
+
+```json
 "dbusSources": [{
   "id": "battery",
   "bus": "system",
@@ -112,50 +118,16 @@ Declare needed inputs at the document's top level:
 }]
 ```
 
-Then read `ctx.dbus.battery`. `bus` is `session` (default) or `system`. Up to 16
-sources are polled asynchronously, once per second, using **Properties.Get** with
-a one-second timeout. These declarations grant no method calls, property writes,
-arbitrary bus addresses or shell commands. Bus policy still applies. Scalars,
-string arrays and variant dictionaries are supported; unsupported values or failed
-reads become missing values. Handle unavailable services in your script.
+This one shows up as `ctx.dbus.battery`. `bus` is `session` unless you say `system`. Scripts can only read properties. They cannot call methods or change anything. A value that could not be read is missing, so plan for that.
 
-Without `media`, no media discovery occurs. Without `dbus`, no custom source is
-read. Without `pointer`, mouse input remains unavailable with centered coordinates.
-These declarations control the bridge; they are not an OS-level permission sandbox.
+## The mouse
 
-## Mouse behaviour
+On X11 the wallpaper follows the pointer everywhere, even over other windows. On Wayland it only sees the pointer over empty parts of the desktop, because compositors do not share it otherwise. Clicks still reach your desktop on X11.
 
-The editor preview supports local hover and left-button state. On **X11**, the
-host queries the global cursor and left-button state while its wallpaper window
-remains click-through. Animations can react even when another application is above
-the wallpaper.
+## Limits
 
-On **Wayland**, pointer-enabled wallpapers receive local pointer events over exposed
-background areas and do not take keyboard focus. Compositor policy determines which
-background areas are available. This implementation does **not** read the pointer
-through other applications on Wayland; that requires compositor-specific APIs.
-Projects without pointer capability keep the original input-transparent host window.
+- A script that takes longer than 12 ms for one call is stopped. The other layers carry on.
+- 64 KiB of code for each layer, and 1 MiB for the whole `wallpaper.json`.
+- There is no limit on memory, so a badly written script can still crash the wallpaper.
 
-## Execution limits
-
-Only JavaScript values are exposed. Scripts receive no QObject, Qt namespace,
-filesystem, process execution, network request or direct D-Bus API. Allowed visual
-fields are copied explicitly; arbitrary returned objects never enter the QML engine.
-A separate watchdog uses [QJSEngine interruption](https://doc.qt.io/qt-6/qjsengine.html#setInterrupted)
-to disable a script exceeding 12 ms during initialization or one update, including
-property accessors. Other layers continue to render and errors appear in Creator.
-Script source is limited to 64 KiB per layer; the complete manifest to 1 MiB.
-
-This is a constrained scripting API, **not a hardened process/memory sandbox**.
-QJSEngine does not enforce a per-script heap limit here. A script that allocates
-excessive memory can still exhaust the player or editor process. Catalog integrity
-hashes do not establish that a publisher's code is trustworthy.
-
-## Verification
-
-Tests exercise animation/pointer context, closure state, engine isolation, unavailable
-capabilities, syntax/errors/infinite loops (including getters), output filtering,
-script save/reopen, and rendered rect primitives. Isolated D-Bus tests provide fake
-MPRIS players and a custom property, checking priority, metadata, updates, lost
-services, and stale replies. Real desktop pointer routing and individual media
-players still need testing on their target compositors.
+If you need files, the network or another program, use a [Python, Lua, Node or shell element](elements.md#python-lua-node-and-shell) instead.

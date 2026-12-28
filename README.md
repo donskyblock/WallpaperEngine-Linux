@@ -14,7 +14,7 @@ or bring in compatible Steam Workshop wallpapers.
 ![Wayland and X11](https://img.shields.io/badge/Wayland%20%7C%20X11-supported-FFBC00?logo=linux&logoColor=black)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
  
-[Website](https://wpe.donsb.xyz) · [Features](#-features) · [Installation](#-installation) · [Quick start](#-quick-start) · [Compatibility](#-desktop-compatibility) · [Catalogue](#-catalogue) · [Contributing](#-contributing) · [Attributions](#-attributions)
+[Website](https://wpe.donsb.xyz) · [Docs](https://wpe.donsb.xyz/docs) · [Features](#-features) · [Installation](#-installation) · [Quick start](#-quick-start) · [Compatibility](#-desktop-compatibility) · [Catalogue](#-catalogue) · [Contributing](#-contributing) · [Attributions](#-attributions)
  
 </div>
  
@@ -85,6 +85,8 @@ wpectl stop
 ```
  
 Use a connector name from `wpectl list` in place of `DP-1`. Run `wpectl env` to see which desktop and placement strategy the app detected.
+
+The [docs](https://wpe.donsb.xyz/docs) cover [every page of the app](docs/using-the-app.md), [`wpectl`](docs/wpectl.md), [Creator](docs/creator.md), [Steam Workshop setup](docs/steam-workshop.md) and [troubleshooting](docs/troubleshooting.md).
  
 ## 💻 Desktop compatibility
  
@@ -95,7 +97,7 @@ Use a connector name from `wpectl list` in place of `DP-1`. Run `wpectl env` to 
 | GNOME on Wayland | Uses the desktop background setting for images and the bundled Shell extension for live wallpaper placement. The image setting applies across displays. |
 | X11, including XFCE, Cinnamon, MATE and EWMH window managers | Uses desktop settings where available and X11 desktop windows for live wallpapers. |
  
-On Plasma, install the wallpaper plugin from **Settings → Components**. On GNOME Wayland, install the Shell extension from the same panel and sign out and back in.
+[Desktops](docs/desktops.md) has the setup and autostart lines for each one. On Plasma, install the wallpaper plugin from **Settings → Components**. On GNOME Wayland, install the Shell extension from the same panel and sign out and back in.
  
 Layer-shell placement has been exercised with headless Sway and X11 placement with Openbox on Xvfb. Video playback depends on the Qt Multimedia backend. GNOME Shell and Plasma integrations still need verification in real desktop sessions.
  

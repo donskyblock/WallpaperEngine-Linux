@@ -56,4 +56,6 @@ To take a wallpaper down, delete `catalog/community/<id>.json`, run `python3 too
 
 ## Changelog
 
+If your change affects something described in `docs/`, update that page too. Those files are also [the docs on the website](https://wpe.donsb.xyz/docs).
+
 Add a line to `CHANGELOG.md` for anything a user would notice. The app, the website and the release notes all use it, so write for people who use the app rather than people who read the code.

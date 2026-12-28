@@ -1,29 +1,8 @@
-# Independent wallpapers
+# Wallpaper format
 
-Steam, a Steam API key, Wallpaper Engine assets and linux-wallpaperengine are **optional**.
-Use **My Library → Import media** for images/videos, **Creator** for layered native
-wallpapers, or **Community** for the wallpaper catalogue. Media is copied into
-`<download_dir>/local/<uuid>/`, so moving the original file will not break playback.
-Existing Workshop content remains supported through its existing renderer.
+A native wallpaper is a folder with a `wallpaper.json` and the files it uses. [Creator](creator.md) writes these for you. This page is for making them by hand or with a script.
 
-## Creator and player
-
-Add image, video, text and clock layers, select a layer, drag to position, and adjust
-its relative position, size, opacity, font and colour. Layers are drawn bottom to top;
-Raise moves a selected layer toward the front. Clock text uses Qt date/time formats
-(e.g. `hh:mm`, `dddd, d MMMM`). Save to library, then Apply to the selected output.
-Open `wallpaper.json` to edit an existing project; saving makes a new library copy.
-The folder button opens the saved project for sharing. Share the entire folder.
-
-The bundled Qt host plays native projects and uses the **same NativeCanvas component**
-as the editor preview. Existing video playback is reused for plain videos. Native
-projects do not go through linux-wallpaperengine and do not load Steam assets.
-Version 2 adds custom JavaScript widgets, read-only D-Bus/MPRIS data, and pointer
-animations. See [scripted widgets](scripted-widgets.md) for the API and examples.
-Wallpaper Engine scene compatibility and third-party QML plugins are not implemented.
-Clock widgets update once per second.
-
-`wallpaper.json` is a data-only document:
+## An example
 
 ```json
 {
@@ -39,12 +18,53 @@ Clock widgets update once per second.
 }
 ```
 
-Coordinates, dimensions and opacity are fractions from 0 to 1. Font sizes use a
-1080-pixel reference display height. Assets must be local relative paths inside the
-project; missing assets, traversal and symlinks outside the project are rejected.
-Both versions permit up to 64 layers and a 1 MiB manifest. Version 1 remains
-data-only; version 2 supports the constrained JavaScript widget API. No custom QML
-is loaded.
+Put it on your desktop with `wpectl set /path/to/the/folder`. The [official wallpapers](../catalog/official) are good examples to copy from.
+
+## The document
+
+| Field | Meaning |
+| --- | --- |
+| `format` | Always `wpe-native` |
+| `version` | 1, 2 or 3. See below |
+| `title` | Shown in the library. Required |
+| `background` | Colour behind all layers |
+| `layers` | Up to 64 layers, the bottom one first |
+| `capabilities`, `dbusSources` | What [scripted widgets](scripted-widgets.md#capabilities) may read |
+
+Use the lowest version that has what you need, so that older copies of the app can open the wallpaper:
+
+| Version | Adds |
+| --- | --- |
+| 1 | `image`, `video`, `text` and `clock` layers |
+| 2 | `widget` layers, and a `script` on any layer |
+| 3 | `space`, `sound`, `shape`, `analogclock`, `countdown`, `calendar`, `agenda`, `nowplaying`, `visualizer`, `meter`, `particles` and `process` layers. Needs app version 0.3.0 |
+
+## Layers
+
+These fields work on every layer:
+
+| Field | Meaning |
+| --- | --- |
+| `type` | One of the types above |
+| `x`, `y`, `width`, `height` | Position and size as part of the screen, from 0 to 1 |
+| `opacity` | From 0 to 1 |
+| `source` | The file for media, calendars and scripts |
+| `text` | Text, or the format of a clock |
+| `color`, `background`, `accent` | Colours as `#rrggbb` or `#aarrggbb` |
+| `fontSize`, `fontFile`, `fontFamily`, `bold`, `italic`, `align`, `letterSpacing`, `effect` | Text style |
+| `radius`, `borderColor`, `borderWidth` | The box around the layer |
+| `rotation`, `animation`, `animationSpeed`, `audioReact` | Motion |
+| `name`, `hidden`, `locked` | For Creator |
+
+Sizes such as `fontSize` and `radius` are for a display 1080 pixels high and scale with yours. `fontSize` goes from 1 to 512.
+
+The easiest way to find the other settings of an element is to add it in Creator, change something, save, and look at the file.
+
+## Files
+
+Paths are relative to the folder. A file that is missing, uses `..`, or is a link to somewhere outside is refused. `wallpaper.json` can be 1 MiB.
+
+Native wallpapers do not load QML or Steam assets, and they are not the same as Wallpaper Engine scenes.
 
 ## Catalogue format
 
@@ -62,7 +82,7 @@ each change and the second every week. The app loads `https://wpe.donsb.xyz/cata
 which mirrors the file on `main`.
 
 You can publish a catalogue of your own in the same format and load it under
-**Community → ⋮ → Your own catalogue**:
+**Community → ⋮ → Your own catalogue…**:
 
 ```json
 {
@@ -101,13 +121,3 @@ SHA-256. A wallpaper is checked in a temporary folder and moved into the library
 everything is right, so a failed install leaves nothing behind. An entry with a mistake is
 skipped and the others still show. Hashes prove a file is the one the catalogue lists. They
 do not prove that a catalogue you added yourself is trustworthy.
-
-## Validation status
-
-Core tests cover catalog installation and hash-mismatch cleanup using a simulated
-network, portable imports, native save/open/resave, classification,
-path traversal/symlink rejection, failed-save cleanup and Steam-free onboarding.
-An offscreen UI test adds image/clock layers, checks rendered image pixels, saves
-and reopens the portable project.
-Real compositor placement, audio/video backend behaviour and live CDN installations
-must also be checked on the target desktop; headless checks cannot prove those.

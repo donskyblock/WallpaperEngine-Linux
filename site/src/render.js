@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // HTML for the parts of the pages that come from GitHub. Everything that is not markup is escaped.
 
-const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+import { escape, inline } from "./markdown.js";
+
 const kinds = { native: "Native", video: "Video", image: "Image" };
 
 export function catalogCards(entries, base) {
@@ -13,13 +14,6 @@ export function catalogCards(entries, base) {
       + `<a href="${base}#${escape(encodeURIComponent(e.id))}"><img src="${src}" alt="" width="960" height="540" loading="lazy">`
       + `<strong>${escape(e.title)}</strong><span>${official ? "Official" : `by ${escape(e.author)}`} · ${kinds[e.type] ?? ""}</span></a></li>`;
   }).join("");
-}
-
-function inline(markdown) {
-  return escape(markdown)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\[([^\]]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2">$1</a>');
 }
 
 const longDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

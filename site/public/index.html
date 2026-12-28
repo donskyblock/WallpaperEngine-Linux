@@ -32,6 +32,7 @@
   <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34">Wallpaper Engine <span>for Linux</span></a>
   <nav aria-label="Main">
     <a class="keep" href="/wallpapers">Wallpapers</a>
+    <a class="keep" href="/docs">Docs</a>
     <a href="#creator">Creator</a>
     <a href="#desktops">Desktops</a>
     <a href="#install">Install</a>
@@ -59,10 +60,10 @@
 <div class="solid">
 <section class="film wrap">
   <h2>See it move</h2>
-  <video controls playsinline preload="none" poster="/media/film.jpg" width="1920" height="1080">
-    <source src="/media/film.mp4" type="video/mp4">
+  <video controls playsinline preload="none" poster="/media/film-3-1.jpg" width="1920" height="1080">
+    <source src="/media/film-3-1.mp4" type="video/mp4">
   </video>
-  <p class="note">24 seconds, sound on. Every wallpaper and window in it is the real app, and the visualiser is listening to the soundtrack.</p>
+  <p class="note">What is new in V3.1, in 26 seconds with sound. Every wallpaper and window in it is the real app, and the visualiser is listening to the soundtrack.</p>
 </section>
 
 <section class="wrap" id="wallpapers">
@@ -83,10 +84,10 @@
       <h2>Build your own, layer by layer</h2>
       <p>Click an element to add it, then drag it where you want it. Edges snap, every change can be undone, and the preview is drawn by the same code as your desktop.</p>
     </div>
-    <p class="aside">Four templates get you started: Deep space, Calm clock, Music desk and Dashboard.</p>
+    <p class="aside">Four templates get you started. <a href="/docs/creator">The guide</a> covers the rest.</p>
   </div>
   <figure class="app">
-    <video data-auto muted loop playsinline preload="none" poster="/media/creator.jpg" width="1536" height="960" aria-label="Adding a sky, a clock and an audio visualiser in the Creator, then dragging them into place"></video>
+    <video data-auto muted loop playsinline preload="none" poster="/media/creator-2.jpg" width="1536" height="960" aria-label="Finding the audio visualiser in the Creator, adding it to a sunset and dragging it into place"></video>
   </figure>
   <dl class="elements">
     <div><dt>Media</dt><dd>Images and GIFs, video, sound</dd></div>
@@ -117,7 +118,7 @@
 <section class="wrap two">
   <div>
     <h2>Bind it to a key</h2>
-    <p><code>wpectl</code> controls the app from a terminal, a script or a shortcut.</p>
+    <p><code>wpectl</code> controls the app from a terminal, a script or a shortcut. <a href="/docs/wpectl">See every command</a>.</p>
     <pre class="code"><b>$</b> wpectl set ~/Videos/loop.mp4 -o DP-1
 <b>$</b> wpectl install wpe.quiet-snow
 <b>$</b> wpectl random
@@ -161,7 +162,7 @@ bindsym $mod+w exec wpectl random</pre>
     </tbody>
   </table>
   </div>
-  <p class="note">On Plasma and GNOME, install the add-on from Settings, Components after the first launch. If something is off on your setup, <a href="https://github.com/donskyblock/WallpaperEngine-Linux/issues">open an issue</a>.</p>
+  <p class="note">On Plasma and GNOME, install the add-on from Settings, Components after the first launch. <a href="/docs/desktops">More about each desktop</a>. If something is off on your setup, <a href="https://github.com/donskyblock/WallpaperEngine-Linux/issues">open an issue</a>.</p>
 </section>
 </div>
 
@@ -185,7 +186,7 @@ bindsym $mod+w exec wpectl random</pre>
         <div><dt>Debian 13</dt><dd>Builds from source</dd></div>
       </dl>
     </div>
-    <p class="fine">Prefer to do it by hand? <a href="https://github.com/donskyblock/WallpaperEngine-Linux#-installation">Build it yourself</a>. To remove it later:</p>
+    <p class="fine">New here? <a href="/docs/getting-started">Read the getting started guide</a>, or <a href="/docs/getting-started#build-it-yourself">build it yourself</a>. To remove it later:</p>
     <pre class="code" tabindex="0"><b>$</b> curl -fsSL https://wpe.donsb.xyz/install | sh -s -- --uninstall</pre>
   </div>
 </section>
@@ -193,7 +194,7 @@ bindsym $mod+w exec wpectl random</pre>
 
 <footer>
   <div class="wrap">
-    <p>GPL-3.0-or-later. <a href="https://github.com/donskyblock/WallpaperEngine-Linux">Source on GitHub</a>. <a href="/changelog">Changelog</a>.</p>
+    <p>GPL-3.0-or-later. <a href="https://github.com/donskyblock/WallpaperEngine-Linux">Source on GitHub</a>. <a href="/docs">Docs</a>. <a href="/changelog">Changelog</a>.</p>
     <p>An independent project, not affiliated with or endorsed by Wallpaper Engine, its developers or Valve.</p>
   </div>
 </footer>

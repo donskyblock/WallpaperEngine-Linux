@@ -3,12 +3,13 @@
 // Static assets are served by Cloudflare. This Worker answers what they cannot:
 // - /install, /catalog.json and /changelog.md mirror files on the main branch, so an approved
 //   wallpaper or a fixed installer is live without a deploy.
-// - /, /wallpapers and /changelog are static pages with that content filled in.
+// - /, /wallpapers, /changelog and /docs are static pages with that content filled in.
 // - /thumb/<id> serves the preview of a catalogue entry, so visitors never contact a creator's host.
 // - /media/*.mp4 adds byte ranges, which static assets do not support and Safari needs for video.
 
 import bundledCatalog from "../../catalog/catalog.json";
 import bundledChangelog from "../../CHANGELOG.md";
+import { bundledDoc, docPage, docsIndex, findDoc } from "./docs.js";
 import { catalogCards, changelogHtml } from "./render.js";
 
 const RAW = "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/";
@@ -64,7 +65,7 @@ async function install(url, env) {
   return text(script, "text/plain", { "x-script-source": source });
 }
 
-// A static page with `html` put inside the elements that match `selector`.
+// A static page with `fill()` applied: {selector: html} sets what is inside, {selector: (element) => …} does anything else.
 async function page(request, env, fill) {
   const res = await env.ASSETS.fetch(request);
   if (res.status !== 200) return res;
@@ -73,10 +74,26 @@ async function page(request, env, fill) {
   headers.delete("content-length");
   headers.set("cache-control", "public, max-age=120");
   let rewriter = new HTMLRewriter();
-  for (const [selector, html] of Object.entries(await fill())) {
-    rewriter = rewriter.on(selector, { element: (el) => el.setInnerContent(html, { html: true }) });
+  for (const [selector, value] of Object.entries(await fill())) {
+    rewriter = rewriter.on(selector, { element: typeof value === "function" ? value : (el) => el.setInnerContent(value, { html: true }) });
   }
   return rewriter.transform(new Response(res.body, { status: 200, headers }));
+}
+
+async function docs(name, url, method, env) {
+  const load = async () => (await fromGitHub(`docs/${name}.md`, (t) => t.startsWith("# "))) ?? bundledDoc(name);
+  // Every docs page uses the same template.
+  return page(new Request(new URL("/docs", url), { method }), env, async () => {
+    const doc = name ? docPage(name, await load()) : docsIndex();
+    const set = (attribute, value) => (el) => el.setAttribute(attribute, value);
+    return {
+      ...doc.html,
+      'meta[name="description"], meta[property="og:description"]': set("content", doc.description),
+      'meta[property="og:title"]': set("content", doc.title),
+      'meta[property="og:url"]': set("content", url.origin + doc.path),
+      'link[rel="canonical"]': set("href", url.origin + doc.path),
+    };
+  });
 }
 
 function imageType(b) {
@@ -168,6 +185,12 @@ async function answer(request, env, ctx) {
   if (path === "/") return page(fresh, env, async () => ({ "#latest": catalogCards(newest(await catalog()).slice(0, 6), "/wallpapers") }));
   if (path === "/wallpapers") {
     return page(fresh, env, async () => { const all = newest(await catalog()); return { "#grid": catalogCards(all, ""), "#count": `${all.length} wallpapers` }; });
+  }
+  if (path === "/docs") return docs("", url, request.method, env);
+  if (path.startsWith("/docs/")) {
+    const name = path.slice(6).replace(/\/$|\.md$/, "");
+    if (!name || (findDoc(name) && path !== `/docs/${name}`)) return Response.redirect(new URL(name ? `/docs/${name}` : "/docs", url), 301);
+    if (findDoc(name)) return docs(name, url, request.method, env);
   }
   if (path === "/changelog") return page(fresh, env, async () => ({ "#log": changelogHtml(await changelog()) }));
   return env.ASSETS.fetch(request);

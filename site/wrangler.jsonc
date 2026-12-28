@@ -10,7 +10,8 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/install", "/install.sh", "/catalog.json", "/changelog.md", "/wallpapers", "/changelog", "/thumb/*", "/media/*.mp4"]
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/install", "/install.sh", "/catalog.json", "/changelog.md", "/wallpapers", "/changelog", "/docs", "/docs/*", "/thumb/*", "/media/*.mp4"]
   },
   // Copies of what GitHub normally provides, for when it is down.
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],

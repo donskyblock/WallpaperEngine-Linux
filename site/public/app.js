@@ -60,7 +60,7 @@ views.forEach((v) => v.addEventListener("click", () => setWall(+v.dataset.wall))
 const clips = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) { target.pause(); continue; }
-    if (!target.src) target.src = "/media/creator.mp4";
+    if (!target.src) target.src = "/media/creator-2.mp4";
     if (calm.matches) target.controls = true;
     else target.play().catch(() => { target.controls = true; });
   }
