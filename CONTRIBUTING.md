@@ -50,6 +50,8 @@ Use the [Share a wallpaper](https://github.com/donskyblock/WallpaperEngine-Linux
 2. Open the links and check that the wallpaper is what the form says and that its licence allows sharing.
 3. Add the `approved` label. The bot checks the files again, publishes the entry and closes the issue. If a file or the issue changed after the last check, it refuses and says so.
 
+If GitHub Actions is not available, `tools/review-submission.sh ISSUE` runs the same check on your machine, and `--add` puts the wallpaper in the catalogue for you to commit.
+
 To take a wallpaper down, delete `catalog/community/<id>.json`, run `python3 tools/catalog.py build` and commit both.
 
 ## Changelog

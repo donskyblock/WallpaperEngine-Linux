@@ -112,8 +112,8 @@ The app checks the size and SHA-256 of every file before it reaches your library
 ### Share a wallpaper
  
 1. Put your files somewhere with direct HTTPS links that last, such as a GitHub repository or release, or your own site. The catalogue only stores links, so your files stay on your own hosting.
-2. Fill in the [Share a wallpaper](https://github.com/donskyblock/WallpaperEngine-Linux/issues/new?template=wallpaper.yml) form. A bot checks the files and replies on the issue.
-3. A maintainer looks at it and adds the `approved` label. It is then published in the app and on the website within a few minutes.
+2. Fill in the [Share a wallpaper](https://github.com/donskyblock/WallpaperEngine-Linux/issues/new?template=wallpaper.yml) form. The files are checked, and the issue tells you if something needs fixing.
+3. A maintainer looks at it and approves it. It then shows up in the app and on the website.
  
 Share only what you made or what its licence lets you share. Wallpapers with Python, Lua, Node or shell elements are not accepted, because those run outside the sandbox.
  

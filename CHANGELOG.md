@@ -9,7 +9,7 @@ and each release uses its section as the release notes.
 ### Added
 
 - **Wallpaper catalogue.** Community now opens on wallpapers you can install straight away: 12 official ones, plus anything the community shares.
-- **Share your own.** Fill in a form on GitHub with links to your files. A bot checks the submission and a maintainer approves it. Your files stay on your own hosting.
+- **Share your own.** Fill in a form on GitHub with links to your files. The files are checked and a maintainer approves it. Your files stay on your own hosting.
 - The same catalogue is on the website at [wpe.donsb.xyz/wallpapers](https://wpe.donsb.xyz/wallpapers).
 - `wpectl install <id>` adds a catalogue wallpaper to your library and applies it.
 - **What's new.** The app shows this list once after an update, and any time from Settings.

@@ -8,7 +8,7 @@ body:
       value: |
         Your files stay on your own hosting. The catalogue only stores links to them, with their size and SHA-256, so use links that will keep working: a GitHub or Codeberg repository or release, your own site, or object storage. Google Drive pages and Discord attachments do not work.
 
-        A bot checks the links within a minute, then a maintainer approves it.
+        The files are checked first, then a maintainer approves it.
   - type: input
     id: title
     attributes: { label: Title, description: At most 60 characters. }
