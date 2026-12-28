@@ -1,0 +1,20 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Solar System",
+ "background": "#05060c",
+ "layers": [
+  {
+   "type": "space",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "renderScale": 85,
+   "yaw": -88,
+   "pitch": 60,
+   "fov": 98,
+   "brightness": 120
+  }
+ ]
+}

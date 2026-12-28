@@ -1,0 +1,54 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Orbit Clock",
+ "background": "#05060c",
+ "layers": [
+  {
+   "type": "space",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "renderScale": 85,
+   "yaw": 175,
+   "pitch": 36,
+   "fov": 88,
+   "brightness": 115
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.5,
+   "width": 1,
+   "height": 0.5,
+   "look": "gradient",
+   "background": "#00000000",
+   "accent": "#c0000000"
+  },
+  {
+   "type": "clock",
+   "x": 0.05,
+   "y": 0.68,
+   "width": 0.5,
+   "height": 0.17,
+   "text": "hh:mm",
+   "fontSize": 170,
+   "color": "#ffffff",
+   "bold": true,
+   "align": "left"
+  },
+  {
+   "type": "clock",
+   "x": 0.053,
+   "y": 0.845,
+   "width": 0.5,
+   "height": 0.07,
+   "text": "dddd d MMMM",
+   "fontSize": 44,
+   "color": "#ffb545",
+   "bold": true,
+   "align": "left"
+  }
+ ]
+}

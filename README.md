@@ -28,7 +28,7 @@ or bring in compatible Steam Workshop wallpapers.
 | 🎨 **Creator** | Layer [media, clocks, calendars, now playing, audio visualisers, system meters, effects and code](docs/elements.md), with templates, drag and resize, and undo. |
 | 🌌 **Space sky** | A built-in night sky element with aurora, simulated in C++ and drawn with shaders. |
 | 🧩 **Scripted widgets** | Write your own in [sandboxed JavaScript](docs/scripted-widgets.md). |
-| 🌍 **Community** | Install wallpapers from independent HTTPS catalogues. |
+| 🌍 **Community** | Install official and community-made wallpapers with one click. |
 | 🛠️ **Workshop** | Browse and download compatible Steam Workshop items. |
 | ⌨️ **`wpectl`** | Switch wallpapers from a terminal, script or keyboard shortcut. |
 | 🔄 **Updates** | Delivered through GitHub releases and installed only when you ask. |
@@ -101,33 +101,29 @@ Layer-shell placement has been exercised with headless Sway and X11 placement wi
  
 ## 🌍 Catalogue
  
-The **Community** tab reads an HTTPS catalogue with entries for images, videos and native wallpaper projects. Each entry lists the creator, licence and files to download. The catalogue holds metadata, and creators host the actual wallpaper files separately.
+**Community** in the app and [wpe.donsb.xyz/wallpapers](https://wpe.donsb.xyz/wallpapers) show the same catalogue: official wallpapers made for this project, and wallpapers shared by the community. Open one, click **Add to library**, then **Apply wallpaper**. From a terminal:
  
-### Browse and install
+```sh
+wpectl install wpe.quiet-snow
+```
  
-1. Open **Community**, paste the direct HTTPS URL of a catalogue's JSON file and click **Load catalog**.
-2. Choose a wallpaper and click **Add to library**. The app checks each file's byte count and SHA-256 hash during installation.
-3. Open **My Library** to apply the wallpaper.
+The app checks the size and SHA-256 of every file before it reaches your library.
  
-The app ships without a default catalogue URL. [`catalog/catalog.json`](catalog/catalog.json) is an empty template you can publish and populate.
+### Share a wallpaper
  
-### Publish a catalogue
+1. Put your files somewhere with direct HTTPS links that last, such as a GitHub repository or release, or your own site. The catalogue only stores links, so your files stay on your own hosting.
+2. Fill in the [Share a wallpaper](https://github.com/donskyblock/WallpaperEngine-Linux/issues/new?template=wallpaper.yml) form. A bot checks the files and replies on the issue.
+3. A maintainer looks at it and adds the `approved` label. It is then published in the app and on the website within a few minutes.
  
-1. Host the wallpaper files on HTTPS storage you control. Use direct file URLs and keep the project's relative paths. A native project needs its `wallpaper.json` and every referenced media file.
-2. From the repository root, use Python 3.9+ to generate an entry. Replace the example path, URL, author and licence with your project's details.
+Share only what you made or what its licence lets you share. Wallpapers with Python, Lua, Node or shell elements are not accepted, because those run outside the sandbox.
  
-   ```sh
-   python3 tools/catalog-entry.py ./mountain-clock https://cdn.example.com/mountain-clock/ \
-     --id alex.mountain-clock --author "Alex" --license CC-BY-4.0
-   ```
+### Use another catalogue
  
-3. Add the generated JSON object to the `wallpapers` array in a copy of the template. Publish the JSON over HTTPS and share its direct URL. Load it in **Community** and install the entry to check that the hosted files match the metadata.
- 
-Use a unique ID per wallpaper and a licence that covers the files you distribute. See the [catalogue schema, limits and publishing notes](docs/native-wallpapers.md#metadata-only-community-repository).
+Under **Community → ⋮ → Your own catalogue**, add the HTTPS address of any catalogue JSON file. Its wallpapers appear next to the main ones, marked as yours. Nobody from this project has checked them. To publish one, see the [catalogue format](docs/native-wallpapers.md#catalogue-format).
  
 ## 🤝 Contributing
  
-Bug reports, compositor testing, fixes and documentation improvements are welcome. For a wallpaper you want to share, use the publishing workflow in the [Catalogue](#-catalogue) section.
+Bug reports, compositor testing, fixes and documentation improvements are welcome. For a wallpaper you want to share, use the [Share a wallpaper](#share-a-wallpaper) steps.
  
 - [Report a bug or propose a change](https://github.com/donskyblock/WallpaperEngine-Linux/issues).
 - [Read the contribution guide](CONTRIBUTING.md) for the development workflow and what to include in a pull request.

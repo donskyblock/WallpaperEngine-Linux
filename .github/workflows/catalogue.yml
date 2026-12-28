@@ -1,0 +1,24 @@
+# Keeps the catalogue valid, and finds creators' links that died or changed. GitHub emails the owner when a run fails.
+name: Catalogue
+on:
+  push:
+    branches: [main]
+    paths: ["catalog/**", "tools/catalog.py", "tests/test_catalog.py", ".github/workflows/catalogue.yml"]
+  pull_request:
+    paths: ["catalog/**", "tools/catalog.py", "tests/test_catalog.py", ".github/workflows/catalogue.yml"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: python3 tests/test_catalog.py
+      - run: python3 tools/catalog.py check
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 tools/catalog.py links

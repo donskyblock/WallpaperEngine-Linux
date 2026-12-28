@@ -42,4 +42,16 @@ For release packaging, run `./release-maker.sh`. It builds and tests in a fresh 
 
 ## Share a wallpaper
 
-Follow the [catalogue publishing guide](README.md#catalogue) to host the media and generate its entry. Use files you have permission to redistribute and identify their licence in the metadata. Keep wallpaper media on your hosting provider so the catalogue can stay lightweight.
+Use the [Share a wallpaper](https://github.com/donskyblock/WallpaperEngine-Linux/issues/new?template=wallpaper.yml) form. Your files stay on your own hosting and the catalogue links to them. Please do not add wallpaper media in a pull request.
+
+### Reviewing a submission
+
+1. Wait for the bot's comment. It lists every file with its size and hash, and points out JavaScript widgets, which deserve a look.
+2. Open the links and check that the wallpaper is what the form says and that its licence allows sharing.
+3. Add the `approved` label. The bot checks the files again, publishes the entry and closes the issue. If a file or the issue changed after the last check, it refuses and says so.
+
+To take a wallpaper down, delete `catalog/community/<id>.json`, run `python3 tools/catalog.py build` and commit both.
+
+## Changelog
+
+Add a line to `CHANGELOG.md` for anything a user would notice. The app, the website and the release notes all use it, so write for people who use the app rather than people who read the code.

@@ -1,0 +1,102 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Control Room",
+ "background": "#0d1117",
+ "layers": [
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "look": "gradient",
+   "background": "#111826",
+   "accent": "#0a0d13"
+  },
+  {
+   "type": "clock",
+   "x": 0.045,
+   "y": 0.07,
+   "width": 0.5,
+   "height": 0.24,
+   "text": "hh:mm",
+   "fontSize": 250,
+   "color": "#ffffff",
+   "bold": true,
+   "align": "left"
+  },
+  {
+   "type": "clock",
+   "x": 0.05,
+   "y": 0.31,
+   "width": 0.5,
+   "height": 0.07,
+   "text": "dddd d MMMM",
+   "fontSize": 46,
+   "color": "#7dd3c0",
+   "bold": true,
+   "align": "left"
+  },
+  {
+   "type": "calendar",
+   "x": 0.69,
+   "y": 0.08,
+   "width": 0.265,
+   "height": 0.46,
+   "fontSize": 30,
+   "background": "#0fffffff",
+   "radius": 28,
+   "accent": "#7dd3c0",
+   "color": "#e6edf3"
+  },
+  {
+   "type": "meter",
+   "x": 0.045,
+   "y": 0.62,
+   "width": 0.15,
+   "height": 0.27,
+   "metric": "cpu",
+   "look": "ring",
+   "fontSize": 34,
+   "accent": "#7dd3c0",
+   "color": "#e6edf3"
+  },
+  {
+   "type": "meter",
+   "x": 0.215,
+   "y": 0.62,
+   "width": 0.15,
+   "height": 0.27,
+   "metric": "memory",
+   "look": "ring",
+   "fontSize": 34,
+   "accent": "#f2b880",
+   "color": "#e6edf3"
+  },
+  {
+   "type": "meter",
+   "x": 0.385,
+   "y": 0.62,
+   "width": 0.15,
+   "height": 0.27,
+   "metric": "disk",
+   "look": "ring",
+   "fontSize": 34,
+   "accent": "#8ab4f8",
+   "color": "#e6edf3"
+  },
+  {
+   "type": "nowplaying",
+   "x": 0.6,
+   "y": 0.66,
+   "width": 0.355,
+   "height": 0.19,
+   "fontSize": 38,
+   "background": "#0fffffff",
+   "radius": 28,
+   "accent": "#f2b880",
+   "color": "#e6edf3"
+  }
+ ]
+}

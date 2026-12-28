@@ -1,0 +1,141 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Listening Room",
+ "background": "#0e0b18",
+ "layers": [
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "look": "gradient",
+   "background": "#1c1236",
+   "accent": "#08060f"
+  },
+  {
+   "type": "shape",
+   "x": 0.4625,
+   "y": 0.4533,
+   "width": 0.075,
+   "height": 0.1333,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.425,
+   "y": 0.3867,
+   "width": 0.15,
+   "height": 0.2667,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.3875,
+   "y": 0.32,
+   "width": 0.225,
+   "height": 0.4,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.35,
+   "y": 0.2533,
+   "width": 0.3,
+   "height": 0.5333,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.3125,
+   "y": 0.1867,
+   "width": 0.375,
+   "height": 0.6667,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.275,
+   "y": 0.12,
+   "width": 0.45,
+   "height": 0.8,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.2375,
+   "y": 0.0533,
+   "width": 0.525,
+   "height": 0.9333,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "shape",
+   "x": 0.2,
+   "y": 0,
+   "width": 0.6,
+   "height": 1,
+   "look": "ellipse",
+   "background": "#8a5cff",
+   "opacity": 0.0525,
+   "audioReact": 0.35
+  },
+  {
+   "type": "visualizer",
+   "x": 0.08,
+   "y": 0.62,
+   "width": 0.84,
+   "height": 0.3,
+   "look": "mirror",
+   "count": 32,
+   "color": "#ff7ab8",
+   "accent": "#7c4dff",
+   "radius": 1
+  },
+  {
+   "type": "nowplaying",
+   "x": 0.31,
+   "y": 0.33,
+   "width": 0.38,
+   "height": 0.19,
+   "fontSize": 46,
+   "background": "#66000000",
+   "radius": 28,
+   "accent": "#ff7ab8",
+   "showArt": true
+  },
+  {
+   "type": "clock",
+   "x": 0.3,
+   "y": 0.09,
+   "width": 0.4,
+   "height": 0.14,
+   "text": "hh:mm",
+   "fontSize": 96,
+   "color": "#d9cff5",
+   "bold": false
+  }
+ ]
+}

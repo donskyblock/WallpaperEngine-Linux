@@ -1,0 +1,23 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Northern Lights",
+ "background": "#05060c",
+ "layers": [
+  {
+   "type": "space",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "renderScale": 85,
+   "yaw": -141,
+   "pitch": 20,
+   "fov": 96,
+   "brightness": 135,
+   "curtains_move": 220,
+   "curtains_storm": 85,
+   "curtains_oxygen": 170
+  }
+ ]
+}

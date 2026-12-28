@@ -1,0 +1,11 @@
+{
+ "author": "donskyblock",
+ "license": "GPL-3.0-or-later",
+ "description": "Time, month, music and how hard your computer is working.",
+ "tags": [
+  "dashboard",
+  "system",
+  "clock"
+ ],
+ "added": "2026-12-28"
+}

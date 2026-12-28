@@ -1,0 +1,59 @@
+name: Share a wallpaper
+description: Add your wallpaper to the community catalogue in the app and on wpe.donsb.xyz
+title: "Wallpaper: "
+labels: ["wallpaper"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your files stay on your own hosting. The catalogue only stores links to them, with their size and SHA-256, so use links that will keep working: a GitHub or Codeberg repository or release, your own site, or object storage. Google Drive pages and Discord attachments do not work.
+
+        A bot checks the links within a minute, then a maintainer approves it.
+  - type: input
+    id: title
+    attributes: { label: Title, description: At most 60 characters. }
+    validations: { required: true }
+  - type: input
+    id: creator
+    attributes: { label: Creator name, description: How you want to be credited. Leave empty to use your GitHub name. }
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [Video, Image, "Made in Creator (wallpaper.json)"]
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: File links
+      description: |
+        Direct HTTPS links, one per line. For an image or video, that is one link to the file.
+        For a Creator wallpaper, link its wallpaper.json. Images, videos and fonts it uses are found next to it, or list their links too.
+      placeholder: https://example.com/my-wallpaper/loop.mp4
+    validations: { required: true }
+  - type: input
+    id: preview
+    attributes: { label: Preview image, description: "Direct link to a PNG, JPEG or WebP, 16:9 and at most 2 MiB. Optional for images under 2 MiB." }
+  - type: textarea
+    id: description
+    attributes: { label: Description, description: One or two sentences, at most 300 characters. }
+  - type: input
+    id: tags
+    attributes: { label: Tags, description: "Up to 6, separated by commas.", placeholder: "space, dark, clock" }
+  - type: input
+    id: homepage
+    attributes: { label: Homepage, description: "Where people can find more of your work (HTTPS link)." }
+  - type: dropdown
+    id: licence
+    attributes:
+      label: Licence
+      description: What others may do with it. CC-BY-4.0 means they can share it if they credit you.
+      options: [CC-BY-4.0, CC-BY-SA-4.0, CC-BY-NC-4.0, CC-BY-NC-SA-4.0, CC0-1.0, MIT, GPL-3.0-or-later]
+    validations: { required: true }
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - { label: "I made this, or its licence lets me share it and I credited the creator.", required: true }
+        - { label: "It has nothing sexual, hateful or illegal in it.", required: true }

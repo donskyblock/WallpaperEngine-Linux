@@ -1,0 +1,65 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Poster Clock",
+ "background": "#ff5a1f",
+ "layers": [
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "look": "solid",
+   "background": "#ff5a1f"
+  },
+  {
+   "type": "clock",
+   "x": 0.02,
+   "y": 0.08,
+   "width": 0.48,
+   "height": 0.9,
+   "text": "hh",
+   "fontSize": 700,
+   "color": "#1a0d06",
+   "bold": true,
+   "letterSpacing": -10
+  },
+  {
+   "type": "clock",
+   "x": 0.5,
+   "y": 0.08,
+   "width": 0.48,
+   "height": 0.9,
+   "text": "mm",
+   "fontSize": 700,
+   "color": "#fff1e6",
+   "bold": true,
+   "letterSpacing": -10
+  },
+  {
+   "type": "clock",
+   "x": 0.05,
+   "y": 0.05,
+   "width": 0.4,
+   "height": 0.07,
+   "text": "dddd",
+   "fontSize": 42,
+   "color": "#1a0d06",
+   "bold": true,
+   "align": "left"
+  },
+  {
+   "type": "clock",
+   "x": 0.55,
+   "y": 0.05,
+   "width": 0.4,
+   "height": 0.07,
+   "text": "d MMMM yyyy",
+   "fontSize": 42,
+   "color": "#fff1e6",
+   "bold": true,
+   "align": "right"
+  }
+ ]
+}

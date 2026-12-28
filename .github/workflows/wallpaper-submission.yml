@@ -1,0 +1,68 @@
+# Checks "Share a wallpaper" issues, and publishes them once a maintainer adds the "approved" label.
+# Issue text is untrusted: it only ever reaches tools/catalog.py as a file, never a shell command.
+name: Wallpaper submission
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+permissions: {}
+concurrency:
+  group: catalogue-${{ github.event.issue.number }}
+
+jobs:
+  check:
+    if: github.event.action != 'labeled' && github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'wallpaper')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: An edit cancels an earlier approval
+        if: contains(github.event.issue.labels.*.name, 'approved')
+        run: gh issue edit "$ISSUE" --remove-label approved
+      - run: python3 tools/catalog.py submission "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/out"
+      - run: gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/out/comment.md"
+
+  publish:
+    # Only people with triage access can add labels.
+    if: github.event.action == 'labeled' && github.event.label.name == 'approved' && github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'wallpaper')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: python3 tools/catalog.py submission "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/out"
+      - name: Publish exactly what the last check reported
+        run: |
+          out="$RUNNER_TEMP/out"
+          refuse() { gh issue edit "$ISSUE" --remove-label approved; gh issue comment "$ISSUE" --body "$1"; exit 1; }
+          [ -f "$out/entry.json" ] || { gh issue comment "$ISSUE" --body-file "$out/comment.md"; refuse "Not published, see above."; }
+          checked=$(gh api "repos/$GH_REPO/issues/$ISSUE/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | sed -n 's/^<!-- digest:\([0-9a-f]*\) -->$/\1/p' | tail -n 1)
+          [ "$checked" = "$(cat "$out/digest")" ] || refuse "Not published: the issue or its files changed after the last check. Edit the issue to check it again."
+          id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$out/entry.json")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            cp "$out/entry.json" "catalog/community/$id.json"
+            python3 tools/catalog.py build
+            git add catalog
+            git diff --cached --quiet && break
+            git commit -m "catalogue: add $id (#$ISSUE)"
+            git push origin HEAD:main && break
+            [ "$attempt" -lt 3 ] || exit 1
+            git fetch origin main && git reset --hard origin/main
+          done
+          gh issue close "$ISSUE" --comment "Published. It shows up in the app and on https://wpe.donsb.xyz/wallpapers within a few minutes. Thank you!"

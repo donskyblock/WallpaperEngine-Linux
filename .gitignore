@@ -45,3 +45,6 @@ Testing/
 # Launch video output and Worker tooling
 /brag-output/
 .wrangler/
+
+# Python
+__pycache__/

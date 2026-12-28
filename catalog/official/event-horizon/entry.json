@@ -1,0 +1,11 @@
+{
+ "author": "donskyblock",
+ "license": "GPL-3.0-or-later",
+ "description": "A black hole bends the light behind it while planets drift past. Sky based on a Minecraft mod by @thekingofderp_ (Discord).",
+ "tags": [
+  "space",
+  "dark",
+  "shader"
+ ],
+ "added": "2026-12-28"
+}

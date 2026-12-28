@@ -1,4 +1,343 @@
 {
-  "version": 1,
-  "wallpapers": []
+ "version": 1,
+ "name": "Wallpaper Engine for Linux",
+ "thumbs": "https://wpe.donsb.xyz/thumb/",
+ "wallpapers": [
+  {
+   "id": "wpe.control-room",
+   "title": "Control Room",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "Time, month, music and how hard your computer is working.",
+   "tags": [
+    "dashboard",
+    "system",
+    "clock"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/control-room/wallpaper.json",
+     "bytes": 1679,
+     "sha256": "724ca9fc78e5d742987cbacc1079823c377ccd0ed48096b02c502ce788b57c8c"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/control-room/preview.jpg",
+    "bytes": 39777,
+    "sha256": "713447025f47e92bc510d37518d1c347564866f790604d4281265be974fbdcd8"
+   }
+  },
+  {
+   "id": "wpe.deep-water",
+   "title": "Deep Water",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "Bubbles rising through blue light.",
+   "tags": [
+    "calm",
+    "water",
+    "minimal"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/deep-water/wallpaper.json",
+     "bytes": 2007,
+     "sha256": "e79b636b74bafeec5df650c7bb6dae0d1692bc2c442dd6a0e81db82c341cc877"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/deep-water/preview.jpg",
+    "bytes": 17163,
+    "sha256": "b39d5ff7a26d02d4d36d9286ba6e85e41a25d7f5bb7013a212617429e7b37cf4"
+   }
+  },
+  {
+   "id": "wpe.event-horizon",
+   "title": "Event Horizon",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "A black hole bends the light behind it while planets drift past. Sky based on a Minecraft mod by @thekingofderp_ (Discord).",
+   "tags": [
+    "space",
+    "dark",
+    "shader"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/event-horizon/wallpaper.json",
+     "bytes": 307,
+     "sha256": "64f0fd19ca2ee32796d71fe7097387990c6e7ad8b0a628ff999fb3a7c1eabb99"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/event-horizon/preview.jpg",
+    "bytes": 59586,
+    "sha256": "e109e3f0df87bdb13fcb60deaaba9f2245dd9329fc2fc80124410337b2388857"
+   }
+  },
+  {
+   "id": "wpe.late-rain",
+   "title": "Late Rain",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "Rain past a window with the city lights out of focus behind it.",
+   "tags": [
+    "calm",
+    "rain",
+    "city"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/late-rain/wallpaper.json",
+     "bytes": 8125,
+     "sha256": "43ce180f6f4557f9fe9698d151277ab10f246a9d39b9290637623bdf673d85b5"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/late-rain/preview.jpg",
+    "bytes": 26643,
+    "sha256": "6f503be11ce296bb668282d132082389399a56e25b20825ceb82c1482d5b5385"
+   }
+  },
+  {
+   "id": "wpe.listening-room",
+   "title": "Listening Room",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "Your music in the middle, with a visualiser that follows it.",
+   "tags": [
+    "music",
+    "visualiser",
+    "dark"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/listening-room/wallpaper.json",
+     "bytes": 2372,
+     "sha256": "c21a6b772155aef5736f979d5d5599155b0322c8be5647743c709ab4f60853f9"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/listening-room/preview.jpg",
+    "bytes": 28383,
+    "sha256": "1930b196b6909dd99436ce0485348617cf051c6c31a112262e30b6065e30f17e"
+   }
+  },
+  {
+   "id": "wpe.northern-lights",
+   "title": "Northern Lights",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "Green aurora curtains over a field of stars. Sky based on a Minecraft mod by @thekingofderp_ (Discord).",
+   "tags": [
+    "space",
+    "aurora",
+    "shader"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/northern-lights/wallpaper.json",
+     "bytes": 362,
+     "sha256": "9273dfd907f08179337c814dd7abedcefc0ed9bd534b0d0093d4c3341eadd507"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/northern-lights/preview.jpg",
+    "bytes": 54712,
+    "sha256": "103ba979234c1574bbb37a496ee5f0146f91ee4b652c48ea6c771323ea586058"
+   }
+  },
+  {
+   "id": "wpe.orbit-clock",
+   "title": "Orbit Clock",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "The black hole, with the time and date tucked into a corner. Sky based on a Minecraft mod by @thekingofderp_ (Discord).",
+   "tags": [
+    "space",
+    "clock",
+    "dark"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/orbit-clock/wallpaper.json",
+     "bytes": 835,
+     "sha256": "d34ca5f45a25a8e0ceaee7b1d293b5bd5c5542941ff37d3345ffb1b06fc1ed23"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/orbit-clock/preview.jpg",
+    "bytes": 61179,
+    "sha256": "c42f26f976c73c08dc27e1c6c876ad237eace0ce24be7d856f6bf93ce181d04b"
+   }
+  },
+  {
+   "id": "wpe.poster-clock",
+   "title": "Poster Clock",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "The time as a poster: big, orange and impossible to miss.",
+   "tags": [
+    "clock",
+    "minimal",
+    "colour"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/poster-clock/wallpaper.json",
+     "bytes": 1015,
+     "sha256": "d0acd9f032333772e5d25fa816069f13e05801620800319374bd99c2fdb553ac"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/poster-clock/preview.jpg",
+    "bytes": 22995,
+    "sha256": "5a14c2f798350b1ef47a24a615556c7047f634b1307498c72c0a969696786eb4"
+   }
+  },
+  {
+   "id": "wpe.quiet-snow",
+   "title": "Quiet Snow",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "Slow snow over dark hills, and nothing else to look at but the time.",
+   "tags": [
+    "calm",
+    "snow",
+    "clock"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/quiet-snow/wallpaper.json",
+     "bytes": 3277,
+     "sha256": "864b069d92025ca939c87953782d251f3f9f9d0842b5a7daf2a0dbd031d1f0f5"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/quiet-snow/preview.jpg",
+    "bytes": 27289,
+    "sha256": "39a942f38284aec7787955623288659156557eb8d8b9e733acc56aaf15c75c88"
+   }
+  },
+  {
+   "id": "wpe.retro-sunset",
+   "title": "Retro Sunset",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "A striped sun going down behind a neon horizon.",
+   "tags": [
+    "retro",
+    "synthwave",
+    "colour"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/retro-sunset/wallpaper.json",
+     "bytes": 2486,
+     "sha256": "fe2a9bcfe2c40dd7bd241b98f43d0aed1b7e336bf4a8839a7d3e773d1f0dd1df"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/retro-sunset/preview.jpg",
+    "bytes": 31460,
+    "sha256": "81372ad57db7109a0a6b8e764295a006a970e8d0b0bd06caeb83fc160b5eaf8b"
+   }
+  },
+  {
+   "id": "wpe.ringed-giant",
+   "title": "Ringed Giant",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "A banded giant and its rings fill the sky. Sky based on a Minecraft mod by @thekingofderp_ (Discord).",
+   "tags": [
+    "space",
+    "planet",
+    "shader"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/ringed-giant/wallpaper.json",
+     "bytes": 306,
+     "sha256": "e5936fb5d49a357d690421aec287a5b319075acf3529e190f37597c546f6b5da"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/ringed-giant/preview.jpg",
+    "bytes": 45193,
+    "sha256": "1ac3efe3f251ba5dead0d8b1012d75e414af3e3533ce3a1a5d909dc84b15a436"
+   }
+  },
+  {
+   "id": "wpe.solar-system",
+   "title": "Solar System",
+   "author": "donskyblock",
+   "license": "GPL-3.0-or-later",
+   "description": "The whole system from close up, with a slow orbit. Sky based on a Minecraft mod by @thekingofderp_ (Discord).",
+   "tags": [
+    "space",
+    "dark",
+    "shader"
+   ],
+   "added": "2026-12-28",
+   "type": "native",
+   "source": "official",
+   "files": [
+    {
+     "path": "wallpaper.json",
+     "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/solar-system/wallpaper.json",
+     "bytes": 281,
+     "sha256": "599c0499b506dc2242dfd4dac4db7796097cb1a8e35c551caf3e3e280f424037"
+    }
+   ],
+   "preview": {
+    "url": "https://raw.githubusercontent.com/donskyblock/WallpaperEngine-Linux/main/catalog/official/solar-system/preview.jpg",
+    "bytes": 71328,
+    "sha256": "c64132afc3c7b85e14ff8ab1883933352109f99814ee78d6c8d2656045461e64"
+   }
+  }
+ ]
 }

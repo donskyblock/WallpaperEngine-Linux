@@ -1,0 +1,156 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Retro Sunset",
+ "background": "#160a2b",
+ "layers": [
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 0.62,
+   "look": "gradient",
+   "background": "#1a0b38",
+   "accent": "#d6336c"
+  },
+  {
+   "type": "shape",
+   "x": 0.36,
+   "y": 0.14,
+   "width": 0.28,
+   "height": 0.4978,
+   "look": "ellipse",
+   "background": "#ffb13d"
+  },
+  {
+   "type": "shape",
+   "x": 0.355,
+   "y": 0.395,
+   "width": 0.29,
+   "height": 0.008,
+   "look": "solid",
+   "background": "#932559"
+  },
+  {
+   "type": "shape",
+   "x": 0.355,
+   "y": 0.435,
+   "width": 0.29,
+   "height": 0.012,
+   "look": "solid",
+   "background": "#a0275d"
+  },
+  {
+   "type": "shape",
+   "x": 0.355,
+   "y": 0.477,
+   "width": 0.29,
+   "height": 0.016,
+   "look": "solid",
+   "background": "#ad2a61"
+  },
+  {
+   "type": "shape",
+   "x": 0.355,
+   "y": 0.521,
+   "width": 0.29,
+   "height": 0.02,
+   "look": "solid",
+   "background": "#bb2d65"
+  },
+  {
+   "type": "shape",
+   "x": 0.355,
+   "y": 0.567,
+   "width": 0.29,
+   "height": 0.024,
+   "look": "solid",
+   "background": "#ca3069"
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.62,
+   "width": 1,
+   "height": 0.38,
+   "look": "gradient",
+   "background": "#2a0f4f",
+   "accent": "#0c0518"
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.618,
+   "width": 1,
+   "height": 0.005,
+   "look": "solid",
+   "background": "#ff5fa2",
+   "animation": "breathe",
+   "animationSpeed": 0.6
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.645,
+   "width": 1,
+   "height": 0.0015,
+   "look": "solid",
+   "background": "#ff5fa2",
+   "opacity": 0.55
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.682,
+   "width": 1,
+   "height": 0.002,
+   "look": "solid",
+   "background": "#ff5fa2",
+   "opacity": 0.5
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.732,
+   "width": 1,
+   "height": 0.0025,
+   "look": "solid",
+   "background": "#ff5fa2",
+   "opacity": 0.45
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.8,
+   "width": 1,
+   "height": 0.003,
+   "look": "solid",
+   "background": "#ff5fa2",
+   "opacity": 0.4
+  },
+  {
+   "type": "shape",
+   "x": 0,
+   "y": 0.89,
+   "width": 1,
+   "height": 0.0035,
+   "look": "solid",
+   "background": "#ff5fa2",
+   "opacity": 0.35
+  },
+  {
+   "type": "clock",
+   "x": 0.3,
+   "y": 0.72,
+   "width": 0.4,
+   "height": 0.16,
+   "text": "hh:mm",
+   "fontSize": 150,
+   "color": "#ffffff",
+   "bold": true,
+   "letterSpacing": 8,
+   "effect": "shadow"
+  }
+ ]
+}

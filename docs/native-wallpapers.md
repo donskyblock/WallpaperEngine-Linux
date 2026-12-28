@@ -2,7 +2,7 @@
 
 Steam, a Steam API key, Wallpaper Engine assets and linux-wallpaperengine are **optional**.
 Use **My Library → Import media** for images/videos, **Creator** for layered native
-wallpapers, or **Community** for an HTTPS catalog. Media is copied into
+wallpapers, or **Community** for the wallpaper catalogue. Media is copied into
 `<download_dir>/local/<uuid>/`, so moving the original file will not break playback.
 Existing Workshop content remains supported through its existing renderer.
 
@@ -46,16 +46,23 @@ Both versions permit up to 64 layers and a 1 MiB manifest. Version 1 remains
 data-only; version 2 supports the constrained JavaScript widget API. No custom QML
 is loaded.
 
-## Metadata-only community repository
+## Catalogue format
 
-`catalog/catalog.json` is a ready-to-publish empty catalog. It deliberately contains
-no wallpaper payloads. Put it in a dedicated GitHub repository and use its raw HTTPS
-URL in Community. Until a repository URL is chosen there is no default remote catalog.
-Only catalog metadata belongs in that repository; creators host each project file
-on their own CDN/object storage. This application does not upload or host media.
-Publishers must provide stable direct HTTPS file URLs, byte counts and SHA-256 hashes.
+[`catalog/catalog.json`](../catalog/catalog.json) is the catalogue the app and the website
+use. `tools/catalog.py build` generates it from:
 
-A catalog is versioned independently:
+- `catalog/official/<name>/`: wallpapers made for this project. Their files are in this
+  repository and served by GitHub.
+- `catalog/community/<id>.json`: one entry per shared wallpaper. Only links, sizes and
+  SHA-256 hashes. The files stay with their creators.
+
+`tools/catalog.py check` validates everything, and `tools/catalog.py links` downloads every
+community file again to find links that died or changed. GitHub Actions runs the first on
+each change and the second every week. The app loads `https://wpe.donsb.xyz/catalog.json`,
+which mirrors the file on `main`.
+
+You can publish a catalogue of your own in the same format and load it under
+**Community → ⋮ → Your own catalogue**:
 
 ```json
 {
@@ -77,19 +84,23 @@ A catalog is versioned independently:
 }
 ```
 
-The example sizes and hashes are placeholders. For an image/video entry set `type`
-to `image`/`video` and `entry` to its relative media filename. Include that file in
-`files`. Native entries must include `wallpaper.json` plus all referenced assets.
-Generate a real entry using `python3 tools/catalog-entry.py PROJECT_DIR HTTPS_BASE_URL
---id creator.name --author NAME --license LICENSE` and add its output to `wallpapers`.
+The example sizes and hashes are placeholders. For an image or video, set `type` to
+`image` or `video` and `entry` to its file name, and include that file in `files`. Native
+entries need `wallpaper.json` and every file it uses. `description`, `tags`, `homepage` and
+`preview` (an object with `url`, `bytes` and `sha256`, at most 2 MiB) are optional.
 
-Downloads require HTTPS, limit catalogs to 4 MiB / 2000 entries, projects to 128
-files / 1 GiB and each file to 256 MiB. Files download sequentially; at most one
-file is buffered in memory. Every file must match its declared size and SHA-256.
-Projects are validated in a temporary directory and atomically moved into the
-library only on success. A failed install removes its staging files. Hashes check
-integrity against the catalog; they do not authenticate an untrusted catalog owner.
-Changing the catalog URL is explicit; no Steam account is used for this feature.
+This prints a real entry for a folder you are about to upload, ready for `wallpapers`:
+
+```sh
+python3 tools/catalog-entry.py PROJECT_DIR HTTPS_BASE_URL --id creator.name --author NAME --license LICENSE
+```
+
+Downloads need HTTPS. A catalogue can be 4 MiB with 2000 entries, a wallpaper 128 files and
+1 GiB, and a file 256 MiB. Files download one at a time and each must match its size and
+SHA-256. A wallpaper is checked in a temporary folder and moved into the library only when
+everything is right, so a failed install leaves nothing behind. An entry with a mistake is
+skipped and the others still show. Hashes prove a file is the one the catalogue lists. They
+do not prove that a catalogue you added yourself is trustworthy.
 
 ## Validation status
 

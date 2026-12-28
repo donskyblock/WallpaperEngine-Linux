@@ -1,0 +1,21 @@
+{
+ "format": "wpe-native",
+ "version": 3,
+ "title": "Ringed Giant",
+ "background": "#05060c",
+ "layers": [
+  {
+   "type": "space",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1,
+   "renderScale": 85,
+   "yaw": 136,
+   "pitch": 44,
+   "fov": 56,
+   "brightness": 125,
+   "curtains_move": 160
+  }
+ ]
+}
