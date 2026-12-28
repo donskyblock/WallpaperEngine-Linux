@@ -128,7 +128,7 @@ dialog dl{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;margin-top:22
 }
 @media (max-width:560px){
   nav a:not(:last-child,.keep){display:none}nav{gap:18px}.elements,.bring,.steps{grid-template-columns:1fr}.cards{gap:22px 14px}
-  .top{flex-wrap:nowrap}.brand{font-size:.98rem;gap:9px}
+  .top{flex-wrap:nowrap}.brand{font-size:.98rem;gap:9px;white-space:nowrap}.brand span{display:none}
   table{min-width:0}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tbody tr{display:block;padding:16px 0;border-bottom:1px solid var(--line)}tbody th,td{display:block;width:auto;padding:0;border:0}td{margin-top:4px}td:last-child{color:var(--text)}
   .cmd{flex-direction:column;width:100%}.cmd button{padding-block:14px}.cmd code{padding:16px;font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
   .code{font-size:.8rem;padding:18px}
