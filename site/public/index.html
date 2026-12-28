@@ -31,6 +31,7 @@
 <header class="top">
   <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34">Wallpaper Engine <span>for Linux</span></a>
   <nav aria-label="Main">
+    <a class="keep" href="/wallpapers">Wallpapers</a>
     <a href="#creator">Creator</a>
     <a href="#desktops">Desktops</a>
     <a href="#install">Install</a>
@@ -62,6 +63,18 @@
     <source src="/media/film.mp4" type="video/mp4">
   </video>
   <p class="note">24 seconds, sound on. Every wallpaper and window in it is the real app, and the visualiser is listening to the soundtrack.</p>
+</section>
+
+<section class="wrap" id="wallpapers">
+  <div class="split">
+    <div>
+      <h2>Start with one of these</h2>
+      <p>The catalogue is built into the app. Official wallpapers and ones people share sit side by side, and any of them installs with one click.</p>
+    </div>
+    <p class="aside">Made something good? <a href="/wallpapers#share">Add it to the catalogue</a>. Your files stay on your own hosting.</p>
+  </div>
+  <ul class="cards" id="latest"></ul>
+  <p class="more"><a href="/wallpapers">See every wallpaper</a></p>
 </section>
 
 <section class="wrap" id="creator">
@@ -106,6 +119,7 @@
     <h2>Bind it to a key</h2>
     <p><code>wpectl</code> controls the app from a terminal, a script or a shortcut.</p>
     <pre class="code"><b>$</b> wpectl set ~/Videos/loop.mp4 -o DP-1
+<b>$</b> wpectl install wpe.quiet-snow
 <b>$</b> wpectl random
 <b>$</b> wpectl status
 <b>$</b> wpectl stop</pre>
@@ -130,7 +144,7 @@ bindsym $mod+w exec wpectl random</pre>
   <ul class="bring">
     <li><h3>Your files</h3><p>Import an image or a video, pick a display, apply. No Steam needed.</p></li>
     <li><h3>Steam Workshop</h3><p>Browse and download compatible items. This uses your Steam Web API key and <code>steamcmd</code>. Scene and Web wallpapers run through <a href="https://github.com/Almamu/linux-wallpaperengine">linux-wallpaperengine</a>.</p></li>
-    <li><h3>Community catalogues</h3><p>Load anyone's HTTPS catalogue. Every file is checked against its size and SHA-256 before it reaches your library.</p></li>
+    <li><h3>Other catalogues</h3><p>Add the HTTPS address of a catalogue you trust and it shows up next to the main one. Every file is checked against its size and SHA-256 before it reaches your library.</p></li>
   </ul>
 </section>
 
@@ -179,10 +193,11 @@ bindsym $mod+w exec wpectl random</pre>
 
 <footer>
   <div class="wrap">
-    <p>GPL-3.0-or-later. <a href="https://github.com/donskyblock/WallpaperEngine-Linux">Source on GitHub</a>.</p>
+    <p>GPL-3.0-or-later. <a href="https://github.com/donskyblock/WallpaperEngine-Linux">Source on GitHub</a>. <a href="/changelog">Changelog</a>.</p>
     <p>An independent project, not affiliated with or endorsed by Wallpaper Engine, its developers or Valve.</p>
   </div>
 </footer>
+<script src="/copy.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallpapers for Wallpaper Engine for Linux</title>
+<meta name="description" content="Free animated wallpapers for Linux desktops, made by the project and its community. Install any of them from the app or with one command.">
+<link rel="canonical" href="https://wpe.donsb.xyz/wallpapers">
+<meta name="theme-color" content="#07080c">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wpe.donsb.xyz/wallpapers">
+<meta property="og:title" content="Wallpapers for Wallpaper Engine for Linux">
+<meta property="og:description" content="Free animated wallpapers for Linux desktops, made by the project and its community. Install any of them from the app or with one command.">
+<meta property="og:image" content="https://wpe.donsb.xyz/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.png" alt="" width="34" height="34">Wallpaper Engine <span>for Linux</span></a>
+  <nav aria-label="Main">
+    <a class="keep" href="/wallpapers" aria-current="page">Wallpapers</a>
+    <a href="/changelog">Changelog</a>
+    <a href="/#install">Install</a>
+    <a href="https://github.com/donskyblock/WallpaperEngine-Linux">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+<section class="wrap gallery">
+  <h1>Wallpapers</h1>
+  <p class="lead">Free animated wallpapers from this project and its community. Install them from Community in the app, or pick one here for its command.</p>
+  <div class="filters" hidden>
+    <label class="find"><span>Search</span><input type="search" id="find" placeholder="space, clock, calm…" autocomplete="off"></label>
+    <div class="pills" role="group" aria-label="Type">
+      <button type="button" data-kind="" aria-pressed="true">All</button>
+      <button type="button" data-kind="native" aria-pressed="false">Native</button>
+      <button type="button" data-kind="video" aria-pressed="false">Video</button>
+      <button type="button" data-kind="image" aria-pressed="false">Image</button>
+    </div>
+    <div class="pills" role="group" aria-label="Made by">
+      <button type="button" data-from="" aria-pressed="true">Everyone</button>
+      <button type="button" data-from="official" aria-pressed="false">Official</button>
+      <button type="button" data-from="community" aria-pressed="false">Community</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+  </div>
+  <ul class="cards" id="grid"></ul>
+  <p class="none" id="none" hidden>Nothing matches yet. <a href="#share">Share the first one</a>, or clear the filters.</p>
+</section>
+
+<section class="wrap share" id="share">
+  <div class="split">
+    <div>
+      <h2>Share yours</h2>
+      <p>Anyone can add a wallpaper. You host the files, the catalogue links to them, and you are credited by name with a link to your page.</p>
+    </div>
+    <p class="aside"><a class="go" href="https://github.com/donskyblock/WallpaperEngine-Linux/issues/new?template=wallpaper.yml">Submit a wallpaper</a></p>
+  </div>
+  <ol class="steps">
+    <li><h3>Put it online</h3><p>Upload the image, the video, or the folder Creator saved to a place with direct HTTPS links that last: a GitHub or Codeberg repository or release, or your own site. Google Drive pages and Discord attachments do not work.</p></li>
+    <li><h3>Fill in the form</h3><p>Paste the links into a GitHub issue. A bot downloads the files, checks them, and replies within a few minutes with what to fix.</p></li>
+    <li><h3>A person approves it</h3><p>Once approved it appears here and in the app. The exact files are pinned by SHA-256, so what people install is what was reviewed.</p></li>
+  </ol>
+  <p class="note">Share only what you made or what its licence lets you share. Files can be up to 256 MiB each. Wallpapers with Python, Lua, Node or shell elements are not accepted, because those run outside the sandbox. To change or remove yours, open an issue.</p>
+</section>
+
+<dialog id="details" aria-labelledby="d-title">
+  <button type="button" class="x" aria-label="Close">×</button>
+  <img id="d-image" alt="" width="960" height="540">
+  <div class="in">
+    <h2 id="d-title"></h2>
+    <p id="d-by" class="soft"></p>
+    <p id="d-text"></p>
+    <div class="cmd"><code><b>$</b> <span id="d-cmd"></span></code><button type="button" data-copy="">Copy</button></div>
+    <p class="fine">Or find it under Community in the app. Needs version 0.3.1 or newer.</p>
+    <dl id="d-facts"></dl>
+    <p class="links" id="d-links"></p>
+  </div>
+</dialog>
+</main>
+<footer>
+  <div class="wrap">
+    <p>GPL-3.0-or-later. <a href="https://github.com/donskyblock/WallpaperEngine-Linux">Source on GitHub</a>. <a href="/changelog">Changelog</a>.</p>
+    <p>An independent project, not affiliated with or endorsed by Wallpaper Engine, its developers or Valve.</p>
+  </div>
+</footer>
+<script src="/copy.js" defer></script>
+<script src="/gallery.js" defer></script>
+</body>
+</html>

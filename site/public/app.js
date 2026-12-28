@@ -67,25 +67,6 @@ const clips = new IntersectionObserver((entries) => {
 }, { threshold: 0.35 });
 document.querySelectorAll("[data-auto]").forEach((v) => clips.observe(v));
 
-// ---- copy ----
-document.querySelectorAll("[data-copy]").forEach((button) => {
-  let timer;
-  button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "Copied";
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(button.previousElementSibling.lastChild);
-      getSelection().removeAllRanges();
-      getSelection().addRange(range);
-      button.textContent = "Selected";
-    }
-    clearTimeout(timer);
-    timer = setTimeout(() => { button.textContent = "Copy"; }, 1800);
-  });
-});
-
 // ---- tabs ----
 const tabs = [...document.querySelectorAll("[role=tab]")];
 function pick(tab) {
